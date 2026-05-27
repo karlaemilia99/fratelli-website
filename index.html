@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fratelli Barbería | Quito</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --sage:    #c2c5aa;
+  --sage-2:  #a4ac86;
+  --olive:   #656d4a;
+  --ebony:   #414833;
+  --charcoal:#333d29;
+  --black:   #1a1f13;
+  --cream:   #f0ece0;
+  --cream-2: #e0dccf;
+  --white:   #ffffff;
+  --gold:    #c9a84c;
+  --gold-lt: #e8d5a3;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--cream);
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-x: hidden;
+}
+
+/* ── SCROLL REVEAL ── */
+.reveal { opacity:0; transform:translateY(30px); transition:opacity .7s ease, transform .7s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.d1{transition-delay:.1s} .d2{transition-delay:.2s} .d3{transition-delay:.3s} .d4{transition-delay:.4s}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:200;
+  display: flex; align-items:center; justify-content:space-between;
+  padding: 1.25rem 3rem;
+  transition: background .4s, padding .3s;
+}
+nav.scrolled {
+  background: rgba(26,31,19,0.96);
+  backdrop-filter: blur(10px);
+  padding: .85rem 3rem;
+  border-bottom: 1px solid rgba(101,109,74,.3);
+}
+.nav-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: .15em;
+  color: var(--cream);
+  text-decoration: none;
+}
+.nav-logo span { color: var(--sage-2); }
+.nav-links { display:flex; gap:2rem; list-style:none; }
+.nav-links a {
+  font-size:13px; letter-spacing:.15em; text-transform:uppercase;
+  color: var(--sage); text-decoration:none;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--cream); }
+.nav-btn {
+  background: var(--olive); color: var(--white);
+  font-family:'Jost',sans-serif; font-weight:500;
+  font-size:12px; letter-spacing:.15em; text-transform:uppercase;
+  padding:10px 22px; border-radius:2px;
+  text-decoration:none; transition:background .2s;
+}
+.nav-btn:hover { background: var(--sage-2); }
+.nav-hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; }
+.nav-hamburger span { width:24px; height:1.5px; background:var(--sage); display:block; transition:.3s; }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-left {
+  display: flex; flex-direction:column; justify-content:center;
+  padding: 8rem 4rem 4rem 5rem;
+  position: relative; z-index:2;
+}
+
+.hero-eyebrow {
+  font-size:11px; letter-spacing:.3em; text-transform:uppercase;
+  color: var(--sage-2); margin-bottom:1.5rem;
+  display:flex; align-items:center; gap:.75rem;
+}
+.hero-eyebrow::before {
+  content:''; display:inline-block;
+  width:30px; height:1px; background:var(--sage-2);
+}
+
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3rem, 5.5vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.0;
+  margin-bottom: 1.5rem;
+  color: var(--cream);
+}
+.hero h1 em { font-style:italic; color:var(--sage-2); display:block; }
+
+.hero-sub {
+  font-size:15px; color:var(--sage); max-width:380px;
+  margin-bottom:2.5rem; line-height:1.8;
+}
+
+.hero-actions { display:flex; gap:1rem; flex-wrap:wrap; }
+
+.btn-primary {
+  background: var(--olive); color: var(--white);
+  font-family:'Jost',sans-serif; font-weight:500;
+  font-size:12px; letter-spacing:.15em; text-transform:uppercase;
+  padding:16px 36px; border-radius:2px; text-decoration:none;
+  transition:background .2s, transform .15s;
+  display:inline-block;
+}
+.btn-primary:hover { background:var(--ebony); transform:translateY(-2px); }
+
+.btn-ghost {
+  background: transparent; color: var(--sage);
+  border: 1px solid rgba(164,172,134,.4);
+  font-family:'Jost',sans-serif; font-weight:400;
+  font-size:12px; letter-spacing:.15em; text-transform:uppercase;
+  padding:15px 36px; border-radius:2px; text-decoration:none;
+  transition:border-color .2s, color .2s;
+  display:inline-block;
+}
+.btn-ghost:hover { border-color:var(--sage); color:var(--cream); }
+
+.hero-right {
+  position: relative; overflow:hidden;
+}
+.hero-right img {
+  width:100%; height:100%; object-fit:cover;
+  filter: brightness(.75) saturate(.9);
+}
+.hero-right::after {
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(to right, var(--black) 0%, transparent 40%);
+}
+
+.hero-badge {
+  position: absolute; bottom:2.5rem; left:50%; transform:translateX(-50%);
+  background: rgba(26,31,19,.85); backdrop-filter:blur(10px);
+  border:1px solid rgba(101,109,74,.4); border-radius:4px;
+  padding:1rem 2rem; display:flex; gap:2.5rem; z-index:10;
+  white-space:nowrap;
+}
+.hero-badge-item { text-align:center; }
+.hero-badge-item .num {
+  font-family:'Cormorant Garamond',serif; font-size:1.6rem;
+  font-weight:700; color:var(--sage-2); display:block; line-height:1.2;
+}
+.hero-badge-item .lbl {
+  font-size:10px; letter-spacing:.15em; text-transform:uppercase;
+  color:var(--sage); opacity:.7;
+}
+
+/* ── SERVICES ── */
+.services-section {
+  background: var(--charcoal);
+  padding: 7rem 5rem;
+}
+.section-header { text-align:center; margin-bottom:4rem; }
+.section-tag {
+  font-size:11px; letter-spacing:.25em; text-transform:uppercase;
+  color:var(--sage-2); display:block; margin-bottom:.75rem;
+}
+.section-header h2 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,4vw,3.2rem); font-weight:600;
+  color:var(--cream); line-height:1.2;
+}
+.section-header h2 em { font-style:italic; color:var(--sage-2); }
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,220px),1fr));
+  gap:1.5px;
+  background: rgba(101,109,74,.2);
+  border:1.5px solid rgba(101,109,74,.2);
+}
+
+.service-card {
+  background: var(--charcoal);
+  padding: 2.5rem 2rem;
+  text-align:center;
+  transition: background .25s;
+  cursor:default;
+}
+.service-card:hover { background: var(--ebony); }
+
+.service-icon {
+  width:56px; height:56px; margin:0 auto 1.25rem;
+  border:1px solid rgba(164,172,134,.25); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.4rem;
+}
+
+.service-card h3 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem; font-weight:600;
+  color:var(--cream); margin-bottom:.4rem;
+}
+.service-card .price {
+  font-size:1rem; color:var(--sage-2); font-weight:500;
+  letter-spacing:.05em;
+}
+.service-card .desc { font-size:13px; color:var(--sage); margin-top:.5rem; line-height:1.6; }
+
+/* ── YOGA FACIAL BANNER ── */
+.yoga-banner {
+  background: var(--ebony);
+  border-top: 1px solid rgba(101,109,74,.3);
+  border-bottom: 1px solid rgba(101,109,74,.3);
+  padding: 4rem 5rem;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:2rem; flex-wrap:wrap;
+}
+.yoga-banner-text .tag {
+  font-size:11px; letter-spacing:.25em; text-transform:uppercase;
+  color:var(--sage-2); display:block; margin-bottom:.6rem;
+}
+.yoga-banner-text h3 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.6rem,3vw,2.4rem); font-weight:600;
+  color:var(--cream); line-height:1.2; margin-bottom:.5rem;
+}
+.yoga-banner-text p { font-size:14px; color:var(--sage); max-width:480px; }
+
+/* ── TESTIMONIALS ── */
+.testimonials-section {
+  background: var(--black);
+  padding: 7rem 5rem;
+}
+.testimonials-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr));
+  gap:1.5rem; margin-top:3rem;
+}
+.testimonial-card {
+  background: var(--charcoal);
+  border:1px solid rgba(101,109,74,.2);
+  border-radius:4px; padding:2rem;
+  transition: border-color .25s;
+}
+.testimonial-card:hover { border-color:var(--olive); }
+.stars { color:var(--sage-2); font-size:13px; margin-bottom:1rem; letter-spacing:3px; }
+.testimonial-card p {
+  font-size:15px; color:var(--cream-2); line-height:1.75;
+  font-style:italic; font-family:'Cormorant Garamond',serif;
+  margin-bottom:1.25rem;
+}
+.testimonial-author { font-size:12px; color:var(--sage); letter-spacing:.1em; text-transform:uppercase; }
+
+/* ── LOCATION ── */
+.location-section {
+  background: var(--charcoal);
+  display:grid; grid-template-columns:1fr 1fr;
+}
+@media(max-width:768px){
+  .location-section { grid-template-columns:1fr; }
+  .location-map { min-height:320px; order:2; }
+  .location-info { order:1; }
+}
+.location-info { padding:6rem 4rem 6rem 5rem; }
+.location-info h2 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,3.5vw,2.8rem); font-weight:600;
+  color:var(--cream); margin-bottom:2rem; line-height:1.2;
+}
+.location-info h2 em { font-style:italic; color:var(--sage-2); }
+
+.info-block { margin-bottom:2rem; }
+.info-block .label {
+  font-size:10px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--sage-2); margin-bottom:.4rem; display:block;
+}
+.info-block p { font-size:15px; color:var(--sage); line-height:1.7; }
+
+.location-map {
+  position:relative; overflow:hidden; min-height:400px;
+}
+.location-map iframe {
+  position:absolute; top:0; left:0;
+  width:100%; height:100%; border:none;
+  filter:saturate(.6) brightness(.8);
+}
+
+/* ── FOOTER ── */
+footer {
+  background: var(--black);
+  border-top:1px solid rgba(101,109,74,.2);
+  padding:3rem 5rem;
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:1.5rem;
+}
+.footer-logo {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem; font-weight:600; letter-spacing:.15em;
+  color:var(--cream);
+}
+.footer-logo span { color:var(--sage-2); }
+footer p { font-size:12px; color:var(--sage); opacity:.6; }
+.footer-social { display:flex; gap:1rem; }
+.footer-social a {
+  font-size:11px; letter-spacing:.15em; text-transform:uppercase;
+  color:var(--sage); text-decoration:none; transition:color .2s;
+}
+.footer-social a:hover { color:var(--cream); }
+
+/* ── WHATSAPP FLOAT ── */
+.wa-btn {
+  position:fixed; bottom:2rem; right:2rem; z-index:300;
+  background:#25d366; color:#fff;
+  width:56px; height:56px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.5rem; text-decoration:none;
+  box-shadow:0 4px 20px rgba(37,211,102,.35);
+  transition:transform .2s, box-shadow .2s;
+}
+.wa-btn:hover { transform:scale(1.1); box-shadow:0 6px 28px rgba(37,211,102,.5); }
+
+/* ── MOBILE NAV ── */
+.mobile-menu {
+  display:none; position:fixed; inset:0; z-index:190;
+  background:rgba(26,31,19,.98); backdrop-filter:blur(12px);
+  flex-direction:column; align-items:center; justify-content:center;
+  gap:2.5rem;
+}
+.mobile-menu.open { display:flex; }
+.mobile-menu a {
+  font-family:'Cormorant Garamond',serif; font-size:2rem;
+  color:var(--cream); text-decoration:none; letter-spacing:.05em;
+}
+.mobile-menu a:hover { color:var(--sage-2); }
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav { padding:1rem 1.5rem; }
+  nav.scrolled { padding:.75rem 1.5rem; }
+  .nav-links { display:none; }
+  .nav-btn { display:none; }
+  .nav-hamburger { display:flex; }
+
+  .hero { grid-template-columns:1fr; min-height:auto; }
+  .hero-left { padding:7rem 1.5rem 3rem; }
+  .hero-right { height:60vw; max-height:420px; }
+  .hero-right img { object-position:top center; }
+  .hero-badge {
+    width:calc(100% - 3rem); gap:1.25rem;
+    bottom:1.5rem; left:50%; transform:translateX(-50%);
+    flex-wrap:wrap; justify-content:center;
+  }
+
+  .services-section { padding:4rem 1.5rem; }
+  .services-grid { grid-template-columns:1fr; gap:1px; }
+
+  .yoga-banner { padding:2.5rem 1.5rem; flex-direction:column; align-items:flex-start; }
+  .yoga-banner .btn-primary { width:100%; max-width:none; text-align:center; }
+
+  .testimonials-section { padding:4rem 1.5rem; }
+  .testimonials-grid { grid-template-columns:1fr; }
+
+  .location-section { grid-template-columns:1fr; }
+  .location-info { padding:3.5rem 1.5rem; order:1; }
+  .location-map { min-height:300px; order:2; position:relative; }
+  .location-map iframe { position:absolute; top:0; left:0; width:100%; height:100%; }
+
+  footer { padding:2rem 1.5rem; flex-direction:column; align-items:flex-start; gap:1rem; }
+}
+
+@media(max-width:480px){
+  body { font-size:15px; }
+  .hero-left { padding:6rem 1.25rem 2.5rem; }
+  .hero h1 { font-size:2.4rem; }
+  .hero-sub { font-size:14px; }
+  .hero-actions { flex-direction:column; width:100%; }
+  .hero-actions a { text-align:center; width:100%; max-width:none; }
+  .hero-right { height:52vw; }
+  .hero-badge { gap:1rem; padding:.85rem 1.25rem; }
+  .hero-badge-item .num { font-size:1.3rem; }
+
+  .services-section { padding:3.5rem 1rem; }
+  .service-card { padding:2rem 1.25rem; }
+
+  .yoga-banner { padding:2rem 1rem; }
+  .yoga-banner-text h3 { font-size:1.5rem; }
+
+  .testimonials-section { padding:3.5rem 1rem; }
+  .testimonial-card { padding:1.5rem 1.25rem; }
+
+  .location-info { padding:3rem 1rem; }
+  .location-map { min-height:260px; }
+
+  .section-header h2 { font-size:1.8rem; }
+  .wa-btn { width:50px; height:50px; font-size:1.3rem; bottom:1.25rem; right:1.25rem; }
+  footer { padding:1.75rem 1rem; }
+  footer p { font-size:12px; }
+}
+
+@keyframes fadeUp {
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo"><img src="fratelli-logo.png" alt="Fratelli Barbería" style="height:38px; width:auto; filter:brightness(0) invert(1);"></a>
+  <ul class="nav-links">
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#testimonios">Reseñas</a></li>
+    <li><a href="#ubicacion">Ubicación</a></li>
+    <li><a href="yoga-facial.html">Cursos</a></li>
+  </ul>
+  <a href="https://wa.me/593979096771" target="_blank" class="nav-btn">Reservar</a>
+  <div class="nav-hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#servicios" onclick="closeMobile()">Servicios</a>
+  <a href="#testimonios" onclick="closeMobile()">Reseñas</a>
+  <a href="#ubicacion" onclick="closeMobile()">Ubicación</a>
+  <a href="yoga-facial.html" onclick="closeMobile()">Cursos</a>
+  <a href="https://wa.me/593979096771" target="_blank" class="btn-primary" style="font-size:14px;">Reservar ahora</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow" style="animation:fadeUp .6s ease both">Barbería Premium · Quito</p>
+    <h1 style="animation:fadeUp .7s ease .1s both">
+      El corte<br>perfecto es<br><em>un arte.</em>
+    </h1>
+    <p class="hero-sub" style="animation:fadeUp .7s ease .2s both">
+      Más de 10 años creando estilos que definen al hombre moderno. Visítanos y vive la experiencia Fratelli.
+    </p>
+    <div class="hero-actions" style="animation:fadeUp .7s ease .3s both">
+      <a href="https://wa.me/593979096771" target="_blank" class="btn-primary">Reservar cita</a>
+      <a href="#servicios" class="btn-ghost">Ver servicios</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=900&q=80" alt="Fratelli Barbería">
+  </div>
+  <div class="hero-badge" style="animation:fadeUp .7s ease .5s both">
+    <div class="hero-badge-item">
+      <span class="num">10+</span>
+      <span class="lbl">Años</span>
+    </div>
+    <div class="hero-badge-item">
+      <span class="num">5★</span>
+      <span class="lbl">Google</span>
+    </div>
+    <div class="hero-badge-item">
+      <span class="num">3000+</span>
+      <span class="lbl">Clientes</span>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services-section" id="servicios">
+  <div class="section-header">
+    <span class="section-tag reveal">Nuestros servicios</span>
+    <h2 class="reveal d1">Lo que hacemos <em>mejor</em></h2>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal d1">
+      <div class="service-icon">✂</div>
+      <h3>Corte de cabello</h3>
+      <div class="price">$12</div>
+    </div>
+    <div class="service-card reveal d2">
+      <div class="service-icon">🪒</div>
+      <h3>Arreglo de barba</h3>
+      <div class="price">$12</div>
+    </div>
+    <div class="service-card reveal d3">
+      <div class="service-icon">⭐</div>
+      <h3>Combo pelo y barba</h3>
+      <div class="price">$22</div>
+    </div>
+  </div></div>
+</section>
+
+<!-- YOGA FACIAL BANNER -->
+<div class="yoga-banner reveal">
+  <div class="yoga-banner-text">
+    <span class="tag">Nuevo · Curso Online</span>
+    <h3>Gimnasia Facial<br><em style="font-style:italic; color:var(--sage-2);">para hombres</em></h3>
+    <p>Tonifica tu rostro, define tu mandíbula y cuida tu piel desde casa. 45+ técnicas, rutina diaria incluida.</p>
+  </div>
+  <a href="yoga-facial.html" class="btn-primary" style="flex-shrink:0;">Ver el curso — $25 USD</a>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section" id="testimonios">
+  <div class="section-header">
+    <span class="section-tag reveal">Reseñas</span>
+    <h2 class="reveal d1">Lo que dicen <em>nuestros clientes</em></h2>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal d1">
+      <div class="stars">★★★★★</div>
+      <p>"Fratelli es, sin duda, una de las mejores barberías que he visitado. El servicio es excelente, muy profesional, amable y atento a cada detalle. Las citas siempre se cumplen a la hora. La calidad del corte es consistente en cada visita y siempre salgo satisfecho."</p>
+      <span class="testimonial-author">— Snoboa</span>
+    </div>
+    <div class="testimonial-card reveal d2">
+      <div class="stars">★★★★★</div>
+      <p>"Excelente servicio. Carlos es muy profesional, atento y se nota su experiencia. Escucha lo que uno quiere y el corte queda impecable, con buenos detalles y acabado limpio. Ambiente cómodo y trato muy amable."</p>
+      <span class="testimonial-author">— Jorge Mantilla</span>
+    </div>
+    <div class="testimonial-card reveal d3">
+      <div class="stars">★★★★★</div>
+      <p>"Excelente servicio, muy profesionales, super limpio y generan un momento perfecto para desconectarse y relajarse. Carlitos es top!!!"</p>
+      <span class="testimonial-author">— Gustavo Viteri · Local Guide</span>
+    </div>
+  </div></section>
+
+<!-- LOCATION -->
+<section class="location-section" id="ubicacion">
+  <div class="location-info">
+    <h2 class="reveal">Encuéntranos en <em>Quito</em></h2>
+    <div class="info-block reveal d1">
+      <span class="label">Dirección</span>
+      <p>Avenida Pampite, Y y Simón Valenzuela<br>AMC Business Center, Quito 170102</p>
+    </div>
+    <div class="info-block reveal d2">
+      <span class="label">Horarios</span>
+      <p>
+        Lunes a Viernes: 10:00 – 20:00<br>
+        Sábado: 10:00 – 20:00<br>
+        Domingo: Cerrado
+      </p>
+    </div>
+    <div class="info-block reveal d3">
+      <span class="label">Contacto</span>
+      <p>WhatsApp: +593 97 909 6771<br>Instagram: @fratelli_ec</p>
+    </div>
+    <a href="https://wa.me/593979096771" target="_blank" class="btn-primary reveal d4" style="margin-top:1rem; display:inline-block;">
+      Reservar por WhatsApp
+    </a>
+  </div>
+  <div class="location-map">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.7952088410807!2d-78.4401032250354!3d-0.19501829980306057!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x91d591415ecea187%3A0x6a81b52dacb6f324!2sFRATELLI%20BARBER%C3%8DA!5e0!3m2!1ses!2sec!4v1778732158141!5m2!1ses!2sec"
+      allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><img src="fratelli-logo.png" alt="Fratelli" style="height:32px; width:auto; filter:brightness(0) invert(1); opacity:.8;"></div>
+  <p>© 2026 Fratelli Barbería · Quito, Ecuador</p>
+  <div class="footer-social">
+    <a href="https://instagram.com/fratellibarberia" target="_blank">Instagram</a>
+    <a href="https://wa.me/593979096771" target="_blank">WhatsApp</a>
+    <a href="yoga-facial.html">Cursos</a>
+  </div>
+</footer>
+
+<!-- WHATSAPP FLOAT -->
+<a href="https://wa.me/593979096771" target="_blank" class="wa-btn" title="WhatsApp">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<script>
+  /* Scroll reveal */
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, {threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  /* Navbar scroll */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* Mobile menu */
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+  function closeMobile(){ mobileMenu.classList.remove('open'); }
+</script>
+</body>
+</html>

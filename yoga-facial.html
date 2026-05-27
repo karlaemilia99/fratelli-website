@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gimnasia Facial para Hombres | Fratelli Barbería</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --olive:        #656d4a;
+    --olive-dark:   #414833;
+    --olive-deep:   #2c3022;
+    --olive-light:  #8a9468;
+    --olive-pale:   #b5bc9d;
+    --bg:           #f5f2ea;
+    --bg-alt:       #edeae0;
+    --bg-dark:      #2c3022;
+    --text:         #1e2010;
+    --text-muted:   #5a6248;
+    --text-soft:    #8a9268;
+    --white:        #ffffff;
+    --border:       #d4d8c0;
+    --border-dark:  #414833;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 17px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* HERO — fondo oscuro solo en el hero para contraste dramático */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 5rem 1.5rem 4rem;
+    position: relative;
+    background: var(--bg-dark);
+    color: #f0ece0;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      0deg, transparent, transparent 48px,
+      rgba(101,109,74,0.08) 48px, rgba(101,109,74,0.08) 49px
+    );
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-block;
+    border: 1px solid var(--olive);
+    color: var(--olive-pale);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 7px 20px;
+    border-radius: 100px;
+    margin-bottom: 1.75rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 8vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    max-width: 780px;
+    margin-bottom: 1.25rem;
+    color: #f0ece0;
+    animation: fadeUp 0.7s ease 0.1s both;
+  }
+
+  .hero h1 em { font-style: italic; color: var(--olive-pale); }
+
+  .hero p.sub {
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    color: #a0a888;
+    max-width: 520px;
+    margin-bottom: 2.5rem;
+    padding: 0 0.5rem;
+    animation: fadeUp 0.7s ease 0.2s both;
+  }
+
+  .cta-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    animation: fadeUp 0.7s ease 0.3s both;
+  }
+
+  /* BOTÓN PRINCIPAL */
+  .btn-main {
+    background: var(--olive);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 1rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 18px 40px;
+    border-radius: 4px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    display: inline-block;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+  }
+
+  .btn-main:hover { background: var(--olive-dark); transform: translateY(-2px); }
+  .btn-main:active { transform: translateY(0); }
+
+  /* versión oscura del botón para fondos claros */
+  .btn-outline {
+    background: transparent;
+    color: var(--olive);
+    border: 2px solid var(--olive);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 1rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 16px 40px;
+    border-radius: 4px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.15s;
+    display: inline-block;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+  }
+
+  .btn-outline:hover { background: var(--olive); color: var(--white); transform: translateY(-2px); }
+
+  .price-note { font-size: 14px; color: #7a806a; letter-spacing: 0.03em; text-align: center; }
+  .price-note strong { color: var(--olive-pale); }
+
+  /* SOCIAL PROOF BAR */
+  .proof-bar {
+    background: var(--olive-deep);
+    border-top: 1px solid #3a4030;
+    border-bottom: 1px solid #3a4030;
+    padding: 1.5rem 1rem;
+    display: flex;
+    justify-content: center;
+    gap: clamp(1.5rem, 5vw, 5rem);
+    flex-wrap: wrap;
+  }
+
+  .proof-item { text-align: center; }
+
+  .proof-item .num {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 4vw, 1.8rem);
+    font-weight: 700;
+    color: var(--olive-pale);
+    display: block;
+  }
+
+  .proof-item .label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #6a7058;
+  }
+
+  /* SECTIONS — fondo claro */
+  section {
+    padding: 5rem 1.5rem;
+    max-width: 860px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .section-tag {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--olive);
+    margin-bottom: 0.75rem;
+    display: block;
+    font-weight: 500;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.75rem, 5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1.25rem;
+    color: var(--text);
+  }
+
+  h2 em { font-style: italic; color: var(--olive); }
+
+  /* WHY GRID */
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+  }
+
+  .why-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem 1.25rem;
+    background: var(--white);
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  }
+
+  .why-card:hover {
+    border-color: var(--olive);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(101,109,74,0.12);
+  }
+
+  .why-card .icon { font-size: 1.5rem; margin-bottom: 0.75rem; display: block; }
+
+  .why-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .why-card p { font-size: 15px; color: var(--text-muted); line-height: 1.65; }
+
+  /* MODULES — banda oscura para contraste */
+  .modules-section {
+    background: var(--bg-dark);
+    color: #f0ece0;
+    padding: 5rem 1.5rem;
+  }
+
+  .modules-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .modules-section .section-tag { color: var(--olive-pale); }
+  .modules-section h2 { color: #f0ece0; }
+  .modules-section h2 em { color: var(--olive-pale); }
+
+  .modules { margin-top: 2.5rem; display: flex; flex-direction: column; }
+
+  .module-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid #3a4030;
+  }
+
+  .module-item:last-child { border-bottom: none; }
+
+  .module-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--olive-pale);
+    font-weight: 700;
+    min-width: 28px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  .module-text strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 500;
+    color: #f0ece0;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .module-text span { font-size: 14px; color: #7a8468; line-height: 1.5; }
+
+  /* PRICING */
+  .pricing-wrapper {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 5rem 1.5rem;
+    width: 100%;
+  }
+
+  .price-card {
+    background: var(--white);
+    border: 2px solid var(--olive);
+    border-radius: 12px;
+    padding: clamp(1.5rem, 5vw, 3rem) clamp(1.25rem, 5vw, 2.5rem);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(101,109,74,0.15);
+  }
+
+  .price-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--olive-dark), var(--olive), var(--olive-light));
+  }
+
+  .price-card .course-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  .price-card .course-desc { font-size: 15px; color: var(--text-soft); margin-bottom: 1.75rem; }
+
+  .price-display {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 0.5rem;
+  }
+
+  .price-display .currency { font-size: 1.3rem; color: var(--olive); font-weight: 500; }
+  .price-display .amount {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 10vw, 4.5rem);
+    font-weight: 900;
+    color: var(--olive-deep);
+    line-height: 1;
+  }
+
+  .price-sub { font-size: 14px; color: var(--text-soft); margin-bottom: 2rem; }
+
+  .perks {
+    list-style: none;
+    margin-bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    max-width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .perks li {
+    font-size: 15px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+
+  .perks li::before { content: '✓'; color: var(--olive); font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+
+  .guarantee { margin-top: 1.25rem; font-size: 14px; color: var(--text-soft); }
+
+  /* FAQ */
+  .faq-list { margin-top: 2.5rem; display: flex; flex-direction: column; }
+  .faq-item { border-bottom: 1px solid var(--border); padding: 1.5rem 0; }
+  .faq-q { font-size: 16px; font-weight: 500; color: var(--text); margin-bottom: 0.5rem; line-height: 1.4; }
+  .faq-a { font-size: 15px; color: var(--text-muted); line-height: 1.75; }
+
+  /* FOOTER */
+  footer {
+    background: var(--olive-deep);
+    border-top: 1px solid #3a4030;
+    text-align: center;
+    padding: 2rem 1.5rem;
+    font-size: 14px;
+    color: #5a6448;
+    line-height: 1.7;
+  }
+
+  footer strong { color: var(--olive-pale); }
+  footer a { color: var(--olive-light); text-decoration: none; }
+
+  /* DIVIDER */
+  .divider { width: 60px; height: 2px; background: var(--olive); margin: 0 auto 2.5rem; border-radius: 2px; }
+  .divider-light { width: 60px; height: 2px; background: var(--olive-dark); margin: 0 auto 2.5rem; border-radius: 2px; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* STICKY CTA */
+  .sticky-cta {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(244,241,233,0.97);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    padding: 0.85rem 1.25rem;
+    z-index: 100;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .sticky-cta.show { display: flex; }
+  .sticky-cta p { font-size: 13px; color: var(--text-soft); line-height: 1.4; }
+  .sticky-cta p strong { color: var(--text); display: block; font-size: 14px; }
+  .sticky-cta .btn-main { width: auto; max-width: none; padding: 11px 20px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+
+  /* TABLET */
+  @media (max-width: 768px) {
+    section { padding: 4rem 1.25rem; }
+    .pricing-wrapper { padding: 4rem 1.25rem; }
+    .modules-section { padding: 4rem 1.25rem; }
+  }
+
+  /* MOBILE */
+  @media (max-width: 480px) {
+    body { font-size: 16px; }
+    section { padding: 3.5rem 1rem; }
+    .pricing-wrapper { padding: 3.5rem 1rem; }
+    .modules-section { padding: 3.5rem 1rem; }
+    .hero { padding: 4.5rem 1rem 3rem; }
+    .proof-bar { padding: 1.25rem 0.75rem; gap: 1.25rem; }
+    .why-grid { grid-template-columns: 1fr; gap: 1rem; }
+    .why-card { padding: 1.25rem 1rem; }
+    .module-item { gap: 0.75rem; }
+    .btn-main, .btn-outline { font-size: 0.95rem; padding: 16px 24px; }
+    .faq-q { font-size: 15px; }
+    .faq-a { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO — oscuro -->
+<section class="hero" style="max-width:100%;">
+  <span class="badge">Fratelli Barbería · Curso Online</span>
+  <h1>¿Quién dijo que el<br>cuidado facial es<br><em>solo para mujeres?</em></h1>
+  <p class="sub">Descubre la técnica que los hombres que saben usan para verse mejor, sin cirugías ni cremas caras.</p>
+  <div class="cta-group">
+    <a href="https://go.hotmart.com/B106021109F?ap=362a" target="_blank" class="btn-main">Quiero el curso — $25 USD</a>
+    <span class="price-note">Acceso inmediato · <strong>Garantía de 7 días</strong></span>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF BAR — oscuro -->
+<div class="proof-bar reveal">
+  <div class="proof-item">
+    <span class="num">+2400</span>
+    <span class="label">Estudiantes</span>
+  </div>
+  <div class="proof-item">
+    <span class="num">4.0★</span>
+    <span class="label">Calificación</span>
+  </div>
+  <div class="proof-item">
+    <span class="num">45+</span>
+    <span class="label">Técnicas</span>
+  </div>
+  <div class="proof-item">
+    <span class="num">7 días</span>
+    <span class="label">Garantía</span>
+  </div>
+</div>
+
+<!-- WHY — fondo claro -->
+<section>
+  <span class="section-tag reveal">Por qué importa</span>
+  <h2 class="reveal reveal-delay-1">Tu rostro tiene 43 músculos.<br><em>¿Cuántos estás ejercitando?</em></h2>
+  <p class="reveal reveal-delay-2" style="color:var(--text-muted); font-size:clamp(15px,2.5vw,17px); max-width:600px;">Igual que el cuerpo, la cara necesita entrenamiento. La gimnasia facial tonifica, define y rejuvenece — de adentro hacia afuera.</p>
+
+  <div class="why-grid">
+    <div class="why-card reveal reveal-delay-1">
+      <span class="icon">✦</span>
+      <h3>Define tu contorno</h3>
+      <p>Mandíbula marcada, menos papada. Resultados visibles con constancia.</p>
+    </div>
+    <div class="why-card reveal reveal-delay-2">
+      <span class="icon">✦</span>
+      <h3>Elimina tensión</h3>
+      <p>Libera la tensión acumulada en cuello, mandíbula y frente por el estrés del día.</p>
+    </div>
+    <div class="why-card reveal reveal-delay-3">
+      <span class="icon">✦</span>
+      <h3>Piel con vida</h3>
+      <p>Mejora la circulación y la oxigenación. Tu piel se ve más fresca, con más tono.</p>
+    </div>
+    <div class="why-card reveal reveal-delay-4">
+      <span class="icon">✦</span>
+      <h3>Sin procedimientos</h3>
+      <p>Solo tus manos, aceites esenciales y 5–10 minutos al día. Nada invasivo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES — fondo oscuro -->
+<div class="modules-section">
+  <div class="modules-inner">
+    <div class="divider-light reveal"></div>
+    <span class="section-tag reveal">Contenido del curso</span>
+    <h2 class="reveal reveal-delay-1">Más de <em>45 técnicas</em><br>que cambian tu rutina</h2>
+
+    <div class="modules">
+      <div class="module-item reveal">
+        <span class="module-num">01</span>
+        <div class="module-text">
+          <strong>Cuidado de la piel con aceites esenciales</strong>
+          <span>Qué son, cómo usarlos y cuáles le van a tu tipo de piel</span>
+        </div>
+      </div>
+      <div class="module-item reveal reveal-delay-1">
+        <span class="module-num">02</span>
+        <div class="module-text">
+          <strong>Técnicas de tonificación facial</strong>
+          <span>Sonrisa Mona Lisa, Trompetista, Cuello de Jirafa, Grito de León y más</span>
+        </div>
+      </div>
+      <div class="module-item reveal reveal-delay-2">
+        <span class="module-num">03</span>
+        <div class="module-text">
+          <strong>Contorno de mandíbula y papada</strong>
+          <span>Ejercicios específicos para definir y reafirmar la zona más visible en hombres</span>
+        </div>
+      </div>
+      <div class="module-item reveal reveal-delay-3">
+        <span class="module-num">04</span>
+        <div class="module-text">
+          <strong>Drenaje linfático facial y masajes</strong>
+          <span>Roller, Gua Sha y técnicas manuales para desinflamar y activar la piel</span>
+        </div>
+      </div>
+      <div class="module-item reveal reveal-delay-4">
+        <span class="module-num">05</span>
+        <div class="module-text">
+          <strong>Rutina diaria estructurada</strong>
+          <span>Plan completo de lunes a domingo — cada día con su enfoque y duración</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING — fondo claro -->
+<div class="pricing-wrapper">
+  <div style="text-align:center; margin-bottom:2.5rem;">
+    <span class="section-tag reveal" style="display:block;">Inversión</span>
+    <h2 class="reveal reveal-delay-1">Un solo pago.<br><em>Acceso de por vida.</em></h2>
+  </div>
+
+  <div class="price-card reveal">
+    <p class="course-name">Gimnasia Facial con Aceites Esenciales</p>
+    <p class="course-desc">Sana tu piel de adentro hacia afuera · Mastereducativoo</p>
+    <div class="price-display">
+      <span class="currency">USD</span>
+      <span class="amount">25</span>
+    </div>
+    <p class="price-sub">Pago único · Acceso inmediato</p>
+    <ul class="perks">
+      <li>45+ técnicas de gimnasia facial</li>
+      <li>Rutina diaria estructurada (lunes a domingo)</li>
+      <li>Aromaterapia y aceites esenciales</li>
+      <li>Drenaje linfático y masajes faciales</li>
+      <li>Acceso en cualquier dispositivo</li>
+      <li>Garantía de devolución 7 días</li>
+    </ul>
+    <a href="https://go.hotmart.com/B106021109F?ap=362a" target="_blank" class="btn-main" style="max-width:340px;">Acceder al curso ahora</a>
+    <p class="guarantee">🔒 Pago seguro vía Hotmart · Garantía de 7 días sin preguntas</p>
+  </div>
+</div>
+
+<!-- FAQ — fondo alterno suave -->
+<div style="background:var(--bg-alt);">
+  <section>
+    <div class="divider reveal"></div>
+    <span class="section-tag reveal">Preguntas frecuentes</span>
+    <h2 class="reveal reveal-delay-1">Lo que suelen<br><em>preguntar</em></h2>
+
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <p class="faq-q">¿Es realmente para hombres?</p>
+        <p class="faq-a">Absolutamente. Las técnicas de gimnasia facial trabajan la musculatura del rostro, que es igual en hombres y mujeres. De hecho, zonas como la mandíbula, el cuello y la papada son las que más beneficio visible producen en hombres.</p>
+      </div>
+      <div class="faq-item reveal reveal-delay-1">
+        <p class="faq-q">¿Cuánto tiempo al día necesito?</p>
+        <p class="faq-a">El curso incluye rutinas de 5 a 15 minutos por día, organizadas de lunes a domingo. Puedes hacerlas mientras te preparas en la mañana o después del trabajo.</p>
+      </div>
+      <div class="faq-item reveal reveal-delay-2">
+        <p class="faq-q">¿Necesito comprar productos especiales?</p>
+        <p class="faq-a">El curso incluye una guía de aceites esenciales, pero puedes empezar solo con tus manos. Los productos son complementos, no requisitos.</p>
+      </div>
+      <div class="faq-item reveal reveal-delay-3">
+        <p class="faq-q">¿Cuándo veo resultados?</p>
+        <p class="faq-a">Con constancia, los primeros cambios en tono y tensión se notan en 2 a 4 semanas. Resultados más marcados en contorno y definición aparecen a los 2 meses.</p>
+      </div>
+      <div class="faq-item reveal reveal-delay-4">
+        <p class="faq-q">¿Qué pasa si no me convence?</p>
+        <p class="faq-a">Hotmart garantiza la devolución total en los primeros 7 días, sin preguntas ni trámites complicados.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FINAL CTA — oscuro -->
+<div style="background:var(--bg-dark); padding:5rem 1.5rem; text-align:center;">
+  <div class="divider-light reveal" style="margin-bottom:2.5rem;"></div>
+  <h2 class="reveal" style="color:#f0ece0; margin-bottom:1rem;">El hombre que se cuida<br><em style="color:var(--olive-pale);">no lo explica. Se nota.</em></h2>
+  <p class="reveal reveal-delay-1" style="color:#7a8468; font-size:clamp(15px,2.5vw,17px); margin-bottom:2.5rem; max-width:420px; margin-left:auto; margin-right:auto; padding:0 0.5rem;">5 minutos al día. Sin cirugías. Sin explicaciones.</p>
+  <div class="reveal reveal-delay-2" style="display:flex; flex-direction:column; align-items:center; gap:14px;">
+    <a href="https://go.hotmart.com/B106021109F?ap=362a" target="_blank" class="btn-main">Quiero el curso — $25 USD</a>
+    <span class="price-note">Acceso inmediato · Garantía 7 días · Pago seguro</span>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>Recomendado por <strong>Fratelli Barbería</strong> · Contenido impartido por Mastereducativoo en Hotmart</p>
+  <p style="margin-top:0.5rem;">Este enlace es de afiliado — al comprar a través de él nos apoyas sin costo adicional para ti.</p>
+</footer>
+
+<!-- STICKY CTA — fondo claro en scroll -->
+<div class="sticky-cta" id="stickyCta">
+  <p><strong>Gimnasia Facial</strong>Acceso inmediato · 7 días de garantía</p>
+  <a href="https://go.hotmart.com/B106021109F?ap=362a" target="_blank" class="btn-main">$25 USD →</a>
+</div>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  const hero = document.querySelector('.hero');
+  const stickyCta = document.getElementById('stickyCta');
+
+  const heroObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      stickyCta.classList.toggle('show', !entry.isIntersecting);
+    });
+  }, { threshold: 0 });
+
+  heroObserver.observe(hero);
+</script>
+
+</body>
+</html>
