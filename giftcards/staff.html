@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff · Gift Cards | Fratelli Barbería</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="giftcards.css">
+</head>
+<body>
+
+<header class="gc-top">
+  <a href="../index.html"><img src="../fratelli-logo.png" alt="Fratelli Barbería"></a>
+  <span class="gc-top-tag" id="whoami">Staff</span>
+</header>
+
+<main class="gc-wrap">
+
+  <div class="gc-status info gc-hidden" id="demoBanner">
+    <span class="gc-status-icon">✦</span>
+    <div><strong>Modo de prueba</strong><span>Todavía no está conectado a Google Sheets: las tarjetas solo se guardan en este navegador. PIN de prueba: <b id="demoPin"></b></span></div>
+  </div>
+
+  <!-- LOGIN -->
+  <section id="loginView" class="gc-hidden">
+    <span class="gc-eyebrow">Solo personal Fratelli</span>
+    <h1 class="gc-title">Gift Cards <em>staff</em></h1>
+    <p class="gc-lead">Ingresa el PIN del staff para crear y canjear gift cards. Este celular lo recordará.</p>
+    <form class="gc-panel" id="loginForm">
+      <div class="gc-field">
+        <label for="staffName">Tu nombre</label>
+        <input id="staffName" placeholder="Ej: Carlos" maxlength="40" required autocomplete="name">
+      </div>
+      <div class="gc-field">
+        <label for="pinInput">PIN</label>
+        <input id="pinInput" type="password" inputmode="text" required autocomplete="current-password">
+      </div>
+      <button class="btn btn-block" id="loginBtn" type="submit">Entrar</button>
+      <p class="gc-msg" id="loginMsg"></p>
+    </form>
+  </section>
+
+  <!-- APP -->
+  <section id="appView" class="gc-hidden">
+    <nav class="gc-tabs">
+      <button type="button" data-tab="create" class="active">Crear</button>
+      <button type="button" data-tab="redeem">Canjear</button>
+      <button type="button" data-tab="recent">Recientes</button>
+    </nav>
+
+    <!-- CREAR -->
+    <div data-view="create">
+      <form class="gc-panel" id="createForm" autocomplete="off">
+        <div class="gc-field">
+          <label>Servicios que incluye</label>
+          <ul class="gc-items" id="serviceList"></ul>
+          <p class="gc-hint">Ej: 3 cortes para usar uno por mes. Se descuentan de a uno al canjear.</p>
+        </div>
+        <div class="gc-row">
+          <div class="gc-field">
+            <label for="freeAmount">Monto libre (opcional, USD)</label>
+            <input id="freeAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+          </div>
+          <div class="gc-field">
+            <label for="expires">Válida hasta</label>
+            <input id="expires" type="date" required>
+          </div>
+        </div>
+        <div class="gc-total"><span>Valor total</span><strong id="total">$0</strong></div>
+        <div class="gc-row">
+          <div class="gc-field">
+            <label for="to">Para</label>
+            <input id="to" maxlength="60" placeholder="Quien recibe" required>
+          </div>
+          <div class="gc-field">
+            <label for="from">De</label>
+            <input id="from" maxlength="60" placeholder="Quien regala" required>
+          </div>
+        </div>
+        <div class="gc-field">
+          <label for="message">Mensaje (opcional)</label>
+          <textarea id="message" maxlength="160" placeholder="¡Feliz Navidad, amigo secreto!"></textarea>
+        </div>
+        <div class="gc-row">
+          <div class="gc-field">
+            <label for="payment">Forma de pago</label>
+            <select id="payment"></select>
+          </div>
+          <div class="gc-field">
+            <label for="phone">Teléfono de quien compra</label>
+            <input id="phone" type="tel" maxlength="20" placeholder="Opcional">
+          </div>
+        </div>
+        <button class="btn btn-gold btn-block" id="createBtn" type="submit">Generar gift card</button>
+        <p class="gc-msg" id="createMsg"></p>
+      </form>
+
+      <div id="createdBox" class="gc-hidden">
+        <div class="gc-status ok">
+          <span class="gc-status-icon">✓</span>
+          <div><strong>Gift card creada</strong><span>Código <b id="createdCode"></b>. Ya quedó registrada en la hoja.</span></div>
+        </div>
+        <img class="gc-card-img" id="createdImg" alt="Gift card creada">
+        <div class="gc-actions">
+          <button class="btn btn-wa" id="shareBtn" type="button">Compartir</button>
+          <button class="btn btn-ghost" id="dlBtn" type="button">Descargar imagen</button>
+          <button class="btn btn-ghost" id="copyBtn" type="button">Copiar link</button>
+        </div>
+        <button class="btn btn-block" id="newBtn" type="button" style="margin-top:1rem;">Crear otra</button>
+      </div>
+    </div>
+
+    <!-- CANJEAR -->
+    <div data-view="redeem" class="gc-hidden">
+      <form class="gc-panel" id="verifyForm" autocomplete="off">
+        <div class="gc-field">
+          <label for="redeemCode">Código de la gift card</label>
+          <input id="redeemCode" class="gc-code-input" placeholder="FRAT-XXXX-XXXX" maxlength="80" required>
+          <p class="gc-hint">También puedes escanear el QR con la cámara del celular: se abre la tarjeta con el botón para canjear.</p>
+        </div>
+        <div class="gc-actions" style="margin-top:0;">
+          <button class="btn" id="verifyBtn" type="submit">Verificar</button>
+          <button class="btn btn-ghost gc-hidden" id="scanBtn" type="button">Escanear QR</button>
+        </div>
+        <div class="gc-scan gc-hidden" id="scanBox"><video id="scanVideo" playsinline muted></video></div>
+        <p class="gc-msg" id="verifyMsg"></p>
+      </form>
+
+      <div id="verifiedBox" class="gc-hidden">
+        <div class="gc-status" id="vStatus">
+          <span class="gc-status-icon" id="vIcon"></span>
+          <div><strong id="vTitle"></strong><span id="vText"></span></div>
+        </div>
+        <div class="gc-panel">
+          <ul class="gc-details" id="vDetails"></ul>
+          <span class="gc-sub" id="vItemsTitle">Elige qué servicio se usa hoy</span>
+          <div id="vItems"></div>
+          <p class="gc-msg" id="confirmMsg"></p>
+          <div id="vHistory"></div>
+        </div>
+        <img class="gc-card-img" id="vImg" alt="Gift card">
+      </div>
+    </div>
+
+    <!-- RECIENTES -->
+    <div data-view="recent" class="gc-hidden">
+      <div class="gc-panel">
+        <ul class="gc-list" id="recentList"></ul>
+        <p class="gc-msg" id="recentMsg"></p>
+      </div>
+      <p class="gc-center"><button class="btn btn-ghost" id="logoutBtn" type="button">Salir de este celular</button></p>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script src="giftcards.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CFG = GC.CFG;
+  var created = null, createdCanvas = null, verified = null;
+
+  function pin() { return GC.store.get('gc_pin') || ''; }
+  function staff() { return GC.store.get('gc_staff') || ''; }
+
+  if (GC.DEMO) { $('demoBanner').classList.remove('gc-hidden'); $('demoPin').textContent = GC.DEMO_PIN; }
+
+  /* ── Login ── */
+  function showApp() {
+    $('loginView').classList.add('gc-hidden');
+    $('appView').classList.remove('gc-hidden');
+    $('whoami').textContent = 'Staff · ' + staff();
+  }
+  function showLogin(msg) {
+    GC.store.remove('gc_pin');
+    $('appView').classList.add('gc-hidden');
+    $('loginView').classList.remove('gc-hidden');
+    $('staffName').value = staff();
+    $('loginMsg').textContent = msg || '';
+    $('whoami').textContent = 'Staff';
+  }
+  function handleAuth(res) {
+    if (res && (res.error === 'bad_pin' || res.error === 'locked' || res.error === 'no_pin_configured')) {
+      showLogin(GC.errorText(res)); return true;
+    }
+    return false;
+  }
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = $('pinInput').value.trim(), n = $('staffName').value.trim();
+    $('loginBtn').disabled = true; $('loginMsg').textContent = '';
+    GC.post({ action: 'login', pin: p }).then(function (res) {
+      if (!res.ok) { $('loginMsg').textContent = GC.errorText(res); return; }
+      GC.store.set('gc_pin', p); GC.store.set('gc_staff', n);
+      $('pinInput').value = '';
+      showApp();
+    }).catch(function () { $('loginMsg').textContent = GC.errorText(); })
+      .then(function () { $('loginBtn').disabled = false; });
+  });
+
+  $('logoutBtn').addEventListener('click', function () { showLogin(); });
+
+  /* ── Pestañas ── */
+  document.querySelectorAll('.gc-tabs button').forEach(function (b) {
+    b.addEventListener('click', function () { openTab(b.dataset.tab); });
+  });
+  function openTab(t) {
+    document.querySelectorAll('.gc-tabs button').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === t); });
+    document.querySelectorAll('[data-view]').forEach(function (v) { v.classList.toggle('gc-hidden', v.dataset.view !== t); });
+    if (t === 'recent') loadRecent();
+    if (t !== 'redeem') stopScan();
+  }
+
+  /* ── Crear ── */
+  var qty = CFG.SERVICES.map(function () { return 0; });
+  function drawServices() {
+    $('serviceList').innerHTML = CFG.SERVICES.map(function (sv, i) {
+      return '<li class="gc-item"><div><div class="name">' + GC.esc(sv.name) + '</div><div class="meta">' + GC.money(sv.price) + ' c/u</div></div>' +
+        '<div class="gc-qty"><button type="button" data-dec="' + i + '" aria-label="Quitar">−</button><output>' + qty[i] + '</output>' +
+        '<button type="button" data-inc="' + i + '" aria-label="Agregar">+</button></div></li>';
+    }).join('');
+    $('total').textContent = GC.money(totalValue());
+  }
+  function freeAmount() { var v = Math.round(Number($('freeAmount').value) * 100) / 100; return v > 0 ? v : 0; }
+  function totalValue() {
+    return CFG.SERVICES.reduce(function (t, sv, i) { return t + sv.price * qty[i]; }, 0) + freeAmount();
+  }
+  function selectedItems() {
+    var items = CFG.SERVICES.map(function (sv, i) { return { name: sv.name, price: sv.price, qty: qty[i] }; })
+      .filter(function (it) { return it.qty > 0; });
+    var f = freeAmount();
+    if (f) items.push({ name: 'Monto libre ' + GC.money(f), price: f, qty: 1 });
+    return items;
+  }
+  $('serviceList').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.inc) qty[b.dataset.inc] = Math.min(12, qty[b.dataset.inc] + 1);
+    if (b.dataset.dec) qty[b.dataset.dec] = Math.max(0, qty[b.dataset.dec] - 1);
+    drawServices();
+  });
+  $('freeAmount').addEventListener('input', function () { $('total').textContent = GC.money(totalValue()); });
+  CFG.PAYMENT_METHODS.forEach(function (p) {
+    var o = document.createElement('option'); o.textContent = p; $('payment').appendChild(o);
+  });
+  function resetCreate() {
+    $('createForm').reset();
+    qty = CFG.SERVICES.map(function () { return 0; }); drawServices();
+    $('expires').value = CFG.DEFAULT_EXPIRES;
+    $('expires').min = new Date().toISOString().slice(0, 10);
+    $('createForm').classList.remove('gc-hidden');
+    $('createdBox').classList.add('gc-hidden');
+    $('createMsg').textContent = '';
+  }
+  resetCreate();
+
+  $('createForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var items = selectedItems();
+    if (!items.length) { $('createMsg').textContent = 'Agrega al menos un servicio o un monto libre.'; return; }
+    var body = {
+      action: 'create', pin: pin(), staff: staff(),
+      items: items, expires: $('expires').value,
+      to: $('to').value.trim(), from: $('from').value.trim(),
+      message: $('message').value.trim(),
+      payment: $('payment').value, phone: $('phone').value.trim()
+    };
+    $('createBtn').disabled = true; $('createMsg').textContent = '';
+    GC.post(body).then(function (res) {
+      if (handleAuth(res)) return;
+      if (!res.ok) { $('createMsg').textContent = GC.errorText(res); return; }
+      created = res.card;
+      $('createdCode').textContent = created.code;
+      return GC.renderCard(created).then(function (c) {
+        createdCanvas = c;
+        $('createdImg').src = c.toDataURL('image/png');
+        $('createForm').classList.add('gc-hidden');
+        $('createdBox').classList.remove('gc-hidden');
+        window.scrollTo(0, 0);
+      });
+    }).catch(function () { $('createMsg').textContent = GC.errorText(); })
+      .then(function () { $('createBtn').disabled = false; });
+  });
+
+  $('shareBtn').addEventListener('click', function () { GC.share(createdCanvas, created); });
+  $('dlBtn').addEventListener('click', function () { GC.download(createdCanvas, created); });
+  $('copyBtn').addEventListener('click', function () {
+    var url = GC.cardUrl(created.code);
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () {
+      $('copyBtn').textContent = 'Link copiado';
+      setTimeout(function () { $('copyBtn').textContent = 'Copiar link'; }, 2000);
+    }).catch(function () { window.prompt('Copia este link:', url); });
+  });
+  $('newBtn').addEventListener('click', resetCreate);
+
+  /* ── Canjear ── */
+  function showVerified(card) {
+    verified = card;
+    var info = GC.statusInfo(card);
+    $('vStatus').className = 'gc-status ' + info.cls;
+    $('vIcon').textContent = info.icon;
+    $('vTitle').textContent = info.title;
+    $('vText').textContent = info.text;
+    var rows = [
+      ['Código', card.code], ['Para', card.to], ['De', card.from],
+      ['Valor', GC.money(card.amount)], ['Vence', GC.dateEs(card.expires)]
+    ];
+    $('vDetails').innerHTML = rows.map(function (r) {
+      return '<li><span>' + r[0] + '</span><span>' + GC.esc(r[1]) + '</span></li>';
+    }).join('');
+    var usable = GC.effectiveStatus(card) === 'ACTIVA';
+    $('vItemsTitle').textContent = usable ? 'Elige qué servicio se usa hoy' : 'Servicios';
+    $('vItems').innerHTML = GC.itemsHtml(card, usable);
+    $('vHistory').innerHTML = GC.historyHtml(card);
+    $('confirmMsg').textContent = '';
+    $('verifiedBox').classList.remove('gc-hidden');
+    GC.renderCard(card).then(function (c) { $('vImg').src = c.toDataURL('image/png'); });
+  }
+
+  function verify(raw) {
+    var code = GC.extractCode(raw);
+    $('verifiedBox').classList.add('gc-hidden');
+    if (!code) { $('verifyMsg').textContent = 'El código tiene el formato FRAT-XXXX-XXXX.'; return; }
+    $('redeemCode').value = code;
+    $('verifyBtn').disabled = true; $('verifyMsg').textContent = '';
+    GC.check(code).then(function (res) {
+      if (!res.ok) { $('verifyMsg').textContent = GC.errorText(res); return; }
+      showVerified(res.card);
+    }).catch(function () { $('verifyMsg').textContent = GC.errorText(); })
+      .then(function () { $('verifyBtn').disabled = false; });
+  }
+  $('verifyForm').addEventListener('submit', function (e) { e.preventDefault(); verify($('redeemCode').value); });
+
+  GC.bindUseButtons($('vItems'), function (item) {
+    $('confirmMsg').textContent = '';
+    GC.post({ action: 'redeem', pin: pin(), staff: staff(), code: verified.code, item: item }).then(function (res) {
+      if (handleAuth(res)) return;
+      if (res.card) showVerified(res.card);
+      if (!res.ok) { $('confirmMsg').textContent = GC.errorText(res); return; }
+      $('vStatus').className = 'gc-status ok';
+      $('vIcon').textContent = '✓';
+      $('vTitle').textContent = 'Registrado: ' + res.card.usedNow;
+      $('vText').textContent = res.card.remaining
+        ? 'Le ' + (res.card.remaining === 1 ? 'queda ' : 'quedan ') + GC.plural(res.card.remaining, 'servicio', 'servicios') + ': ' + GC.itemsText(res.card.items, true) + '.'
+        : 'Era el último servicio. La gift card quedó usada por completo y ya no se puede volver a usar.';
+      window.scrollTo(0, 0);
+    }).catch(function () { $('confirmMsg').textContent = GC.errorText(); verify(verified.code); });
+  });
+
+  /* Escáner de QR dentro de la página (Chrome en Android). En iPhone se usa la app de cámara. */
+  var stream = null, scanTimer = null;
+  if ('BarcodeDetector' in window && navigator.mediaDevices) $('scanBtn').classList.remove('gc-hidden');
+  $('scanBtn').addEventListener('click', function () {
+    if (stream) { stopScan(); return; }
+    var detector = new BarcodeDetector({ formats: ['qr_code'] });
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+      stream = s;
+      var v = $('scanVideo'); v.srcObject = s; v.play();
+      $('scanBox').classList.remove('gc-hidden');
+      $('scanBtn').textContent = 'Cerrar cámara';
+      scanTimer = setInterval(function () {
+        detector.detect(v).then(function (codes) {
+          if (codes.length) { stopScan(); verify(codes[0].rawValue); }
+        }).catch(function () {});
+      }, 350);
+    }).catch(function () { $('verifyMsg').textContent = 'No se pudo abrir la cámara.'; });
+  });
+  function stopScan() {
+    if (scanTimer) clearInterval(scanTimer);
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null; scanTimer = null;
+    $('scanBox').classList.add('gc-hidden');
+    $('scanBtn').textContent = 'Escanear QR';
+  }
+
+  /* ── Recientes ── */
+  function loadRecent() {
+    $('recentList').innerHTML = ''; $('recentMsg').className = 'gc-msg ok'; $('recentMsg').textContent = 'Cargando…';
+    GC.post({ action: 'recent', pin: pin() }).then(function (res) {
+      if (handleAuth(res)) return;
+      if (!res.ok) { $('recentMsg').className = 'gc-msg'; $('recentMsg').textContent = GC.errorText(res); return; }
+      $('recentMsg').textContent = res.cards.length ? '' : 'Todavía no hay gift cards.';
+      $('recentList').innerHTML = res.cards.map(function (c) {
+        var st = GC.effectiveStatus(c);
+        return '<li><div><a class="code" href="' + GC.esc(GC.cardUrl(c.code)) + '">' + GC.esc(c.code) + '</a>' +
+          '<div class="sub">Para ' + GC.esc(c.to) + ' · ' + GC.money(c.amount) + '</div>' +
+          '<div class="sub">' + (st === 'ACTIVA' ? 'Quedan: ' + GC.esc(GC.itemsText(c.items, true)) : GC.esc(GC.itemsText(c.items, false))) + '</div></div>' +
+          '<span class="gc-pill ' + st + '">' + (st === 'CANJEADA' ? 'USADA' : st) + '</span></li>';
+      }).join('');
+    }).catch(function () { $('recentMsg').className = 'gc-msg'; $('recentMsg').textContent = GC.errorText(); });
+  }
+
+  /* ── Inicio ── */
+  if (pin()) showApp(); else showLogin();
+  var pre = new URLSearchParams(location.search).get('c');
+  if (pin() && pre) { openTab('redeem'); verify(pre); }
+})();
+</script>
+</body>
+</html>
