@@ -3,7 +3,7 @@
  * pega aquí la URL que termina en /exec.
  */
 window.GIFTCARD_CONFIG = {
-  API_URL: 'PEGAR_AQUI_LA_URL_DEL_APPS_SCRIPT',
+  API_URL: 'https://script.google.com/macros/s/AKfycbytgv9R3u6iSaptWrnnanwNY6q8HglFfCkvmv-w0Sthj0Ld2fGmCvC1v8qLOXohtqTC/exec',
 
   // Dirección pública de la página de la tarjeta (va dentro del QR y del link de WhatsApp).
   CARD_PAGE_URL: 'https://fratellibarberia.com/giftcards/tarjeta.html',
