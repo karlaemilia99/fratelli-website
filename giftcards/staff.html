@@ -159,8 +159,8 @@
   var CFG = GC.CFG;
   var created = null, createdCanvas = null, verified = null;
 
-  function pin() { return localStorage.getItem('gc_pin') || ''; }
-  function staff() { return localStorage.getItem('gc_staff') || ''; }
+  function pin() { return GC.store.get('gc_pin') || ''; }
+  function staff() { return GC.store.get('gc_staff') || ''; }
 
   if (GC.DEMO) { $('demoBanner').classList.remove('gc-hidden'); $('demoPin').textContent = GC.DEMO_PIN; }
 
@@ -171,7 +171,7 @@
     $('whoami').textContent = 'Staff · ' + staff();
   }
   function showLogin(msg) {
-    localStorage.removeItem('gc_pin');
+    GC.store.remove('gc_pin');
     $('appView').classList.add('gc-hidden');
     $('loginView').classList.remove('gc-hidden');
     $('staffName').value = staff();
@@ -191,7 +191,7 @@
     $('loginBtn').disabled = true; $('loginMsg').textContent = '';
     GC.post({ action: 'login', pin: p }).then(function (res) {
       if (!res.ok) { $('loginMsg').textContent = GC.errorText(res); return; }
-      localStorage.setItem('gc_pin', p); localStorage.setItem('gc_staff', n);
+      GC.store.set('gc_pin', p); GC.store.set('gc_staff', n);
       $('pinInput').value = '';
       showApp();
     }).catch(function () { $('loginMsg').textContent = GC.errorText(); })

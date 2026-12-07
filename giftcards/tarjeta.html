@@ -83,7 +83,7 @@
     $('bookBtn').classList.toggle('gc-hidden', !active);
     $('bookBtn').href = 'https://wa.me/' + GC.CFG.WHATSAPP + '?text=' +
       encodeURIComponent('Hola Fratelli, quiero reservar con mi Gift Card ' + card.code + ' (' + card.service + ').');
-    $('staffBox').classList.toggle('gc-hidden', !(active && localStorage.getItem('gc_pin')));
+    $('staffBox').classList.toggle('gc-hidden', !(active && GC.store.get('gc_pin')));
     GC.renderCard(card).then(function (c) { canvas = c; $('cardImg').src = c.toDataURL('image/png'); });
     var url = new URL(location.href);
     if (url.searchParams.get('c') !== card.code) { url.searchParams.set('c', card.code); history.replaceState(null, '', url); }
@@ -114,7 +114,7 @@
     }
     confirmArmed = false;
     $('redeemBtn').disabled = true; $('redeemMsg').textContent = '';
-    GC.post({ action: 'redeem', pin: localStorage.getItem('gc_pin'), staff: localStorage.getItem('gc_staff') || '', code: current.code })
+    GC.post({ action: 'redeem', pin: GC.store.get('gc_pin'), staff: GC.store.get('gc_staff') || '', code: current.code })
       .then(function (res) {
         if (res.ok) {
           showCard(res.card);
@@ -124,7 +124,7 @@
           $('statusText').textContent = 'Registrada el ' + GC.dateEs(res.card.redeemedAt) + '. Ya no se puede volver a usar.';
           return;
         }
-        if (res.error === 'bad_pin') localStorage.removeItem('gc_pin');
+        if (res.error === 'bad_pin') GC.store.remove('gc_pin');
         if (res.card) showCard(res.card);
         $('redeemMsg').textContent = GC.errorText(res);
       })

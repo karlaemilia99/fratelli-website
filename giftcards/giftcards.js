@@ -5,6 +5,14 @@
   var DEMO = !CFG.API_URL || CFG.API_URL.indexOf('https://') !== 0;
   var MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
+  /* Guardado local tolerante a navegadores que bloquean localStorage. */
+  var mem = {};
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return k in mem ? mem[k] : null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = String(v); } },
+    remove: function (k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+  };
+
   /* ───────── API ───────── */
 
   function check(code) {
@@ -366,8 +374,8 @@
 
   var demo = {
     PIN: '123456',
-    all: function () { try { return JSON.parse(localStorage.getItem('gc_demo') || '{}'); } catch (e) { return {}; } },
-    save: function (d) { localStorage.setItem('gc_demo', JSON.stringify(d)); },
+    all: function () { try { return JSON.parse(store.get('gc_demo') || '{}'); } catch (e) { return {}; } },
+    save: function (d) { store.set('gc_demo', JSON.stringify(d)); },
     pub: function (c) {
       var today = new Date().toISOString().slice(0, 10);
       var o = JSON.parse(JSON.stringify(c)); o.expired = o.expires < today; return o;
@@ -420,6 +428,6 @@
     normalize: normalize, extractCode: extractCode, money: money, dateEs: dateEs,
     cardUrl: cardUrl, statusInfo: statusInfo, effectiveStatus: effectiveStatus,
     renderCard: renderCard, download: download, share: share, shareWhatsApp: shareWhatsApp,
-    esc: esc
+    esc: esc, store: store
   };
 })();
