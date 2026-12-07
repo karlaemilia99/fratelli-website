@@ -59,26 +59,29 @@ y publica la web como siempre. (También puedes pasarle la URL a Claude y lo hac
 
 **Vender una gift card**
 1. Abre `fratellibarberia.com/giftcards/staff.html` en el celular (la primera vez pon tu nombre y el PIN). Tip: "Agregar a pantalla de inicio" para tenerla como app.
-2. Pestaña **Crear**: elige el regalo, para quién, de quién y un mensaje → **Generar gift card**.
-3. Toca **Compartir** para mandar la imagen por WhatsApp, o **Descargar imagen**.
+2. Pestaña **Crear**: con − y + elige cuántos de cada servicio incluye (por ejemplo 3 cortes, o 1 corte + 1 barba). Si quieres, agrega un monto libre en dólares.
+3. Completa para quién, de quién y un mensaje → **Generar gift card**.
+4. Toca **Compartir** para mandar la imagen por WhatsApp, o **Descargar imagen**.
 
-**Canjear**
-- Escanea el QR de la tarjeta con la cámara del celular: se abre la tarjeta con el botón **Canjear** (solo aparece en celulares donde ya se ingresó el PIN).
-- O en **Canjear** escribe el código y toca **Verificar → Confirmar canje**.
-- Una vez canjeada queda marcada como `CANJEADA` con fecha, hora y quién la canjeó. Si alguien intenta usarla otra vez, sale "Ya fue canjeada".
+**Usar un servicio (canjear de a uno)**
+- Escanea el QR con la cámara del celular: se abre la tarjeta con la lista de servicios y un botón **Usar 1** en cada uno (solo en celulares donde ya se ingresó el PIN).
+- O en **Canjear** escribe el código y toca **Verificar**.
+- Toca **Usar 1** en el servicio que se hace hoy y vuelve a tocar para confirmar. Se descuenta solo ese servicio; los demás quedan pendientes para otra visita.
+- Cuando ya no quedan servicios, la tarjeta pasa a `CANJEADA` (en la web dice "Ya se usó por completo") y no se puede volver a usar.
 
 **En la hoja**
-- Cada fila es una gift card. Puedes ver todo, filtrar y descargar a Excel.
+- Pestaña **Gift Cards**: una fila por tarjeta, con lo que incluye (**Servicios**), lo que le **Queda**, valor, fechas y quién la creó.
+- Pestaña **Usos**: una fila por cada servicio usado, con fecha, código, servicio, lo que quedó y quién la atendió.
 - Para **anular** una tarjeta, cambia su Estado a `ANULADA`.
-- No cambies el texto de la columna **Código**.
+- No cambies las columnas **Código** ni **Detalle (no editar)**: ahí el sistema lleva la cuenta.
 
 **Cambiar el PIN:** menú Gift Cards → Cambiar PIN del staff. Los celulares tendrán que ingresar el nuevo.
 
-**Si se actualiza el código del script:** pega el nuevo `Code.gs`, luego **Implementar → Gestionar implementaciones → ✏️ → Versión: Nueva versión → Implementar**. La URL no cambia.
+**Si se actualiza el código del script:** pega el nuevo `Code.gs`, guarda, corre **Gift Cards → 1. Preparar la hoja**, y luego **Implementar → Gestionar implementaciones → ✏️ → Versión: Nueva versión → Implementar**. La URL no cambia.
 
 ## Seguridad
 
 - Los códigos tienen 8 caracteres aleatorios (más de 800 mil millones de combinaciones), así que no se pueden adivinar.
-- Crear y canjear exige el PIN. Tras 8 intentos fallidos se bloquea 15 minutos.
-- La página pública solo muestra el regalo, los nombres, el mensaje y si la tarjeta es válida. El teléfono y la forma de pago quedan solo en la hoja.
+- Crear y usar servicios exige el PIN. Tras 8 intentos fallidos se bloquea 15 minutos.
+- La página pública solo muestra los servicios, lo que queda, el historial de fechas, los nombres, el mensaje y si la tarjeta es válida. El teléfono y la forma de pago quedan solo en la hoja.
 - Quien tenga la imagen o el link puede usar la tarjeta (como un billete). Recomienda enviarla solo a quien la va a recibir.

@@ -16,12 +16,12 @@ window.GIFTCARD_CONFIG = {
   // Fecha de vencimiento que se propone al crear una tarjeta (se puede cambiar en cada una).
   DEFAULT_EXPIRES: '2027-03-31',
 
-  // Opciones rápidas al crear la tarjeta. "Monto libre" deja escribir cualquier valor.
+  // Servicios que se pueden incluir en una gift card (se elige cuántos de cada uno).
+  // Además, al crear se puede agregar un "monto libre" en dólares.
   SERVICES: [
-    { label: 'Corte de cabello',   amount: 12 },
-    { label: 'Arreglo de barba',   amount: 12 },
-    { label: 'Combo pelo y barba', amount: 22 },
-    { label: 'Monto libre',        amount: null }
+    { name: 'Corte de cabello',   price: 12 },
+    { name: 'Arreglo de barba',   price: 12 },
+    { name: 'Combo pelo y barba', price: 22 }
   ],
 
   PAYMENT_METHODS: ['Efectivo', 'Transferencia', 'Tarjeta', 'De Una']

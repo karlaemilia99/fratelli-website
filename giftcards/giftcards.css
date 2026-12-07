@@ -178,3 +178,31 @@ input.gc-code-input {
   .gc-panel { padding: 1.4rem 1.1rem; }
   .gc-wrap { padding-top: 1.75rem; }
 }
+
+/* Servicios de la tarjeta */
+.gc-items { list-style: none; border-top: 1px solid rgba(101,109,74,.25); }
+.gc-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .8rem 0; border-bottom: 1px solid rgba(101,109,74,.25);
+}
+.gc-item .name { color: var(--cream); font-size: 15px; }
+.gc-item .meta { color: var(--sage); font-size: 12px; }
+.gc-qty { display: flex; align-items: center; gap: .25rem; flex-shrink: 0; }
+.gc-qty button {
+  width: 44px; height: 44px; border-radius: 2px; cursor: pointer;
+  background: var(--black); color: var(--cream); font-size: 20px; line-height: 1;
+  border: 1px solid rgba(164,172,134,.35);
+}
+.gc-qty button:hover { border-color: var(--sage-2); }
+.gc-qty output { min-width: 2.2rem; text-align: center; font-size: 18px; font-weight: 500; color: var(--cream); }
+.gc-item .btn { padding: 12px 16px; flex-shrink: 0; }
+.gc-item.done .name { color: var(--sage); text-decoration: line-through; opacity: .7; }
+.gc-total {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 1.1rem 0 1.3rem; font-size: 13px; letter-spacing: .15em; text-transform: uppercase; color: var(--sage-2);
+}
+.gc-total strong { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--gold); letter-spacing: 0; }
+.gc-sub { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--sage-2); margin: 1.5rem 0 .4rem; display: block; }
+.gc-history { list-style: none; font-size: 13px; color: var(--sage); }
+.gc-history li { padding: .35rem 0; display: flex; justify-content: space-between; gap: 1rem; }
+.gc-history li span:last-child { color: var(--cream); text-align: right; }

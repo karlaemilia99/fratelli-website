@@ -43,7 +43,8 @@
     not_found: 'Ese código no existe. Revisa que esté bien escrito.',
     not_active: 'Esta gift card ya no está activa.',
     expired: 'Esta gift card está vencida.',
-    missing_fields: 'Completa servicio, valor, para y de.',
+    missing_fields: 'Elige al menos un servicio y completa para y de.',
+    item_unavailable: 'Ese servicio ya no está disponible en esta gift card.',
     bad_date: 'La fecha de vencimiento no es válida.',
     bad_request: 'Solicitud no válida.',
     server: 'Error en el servidor de gift cards.'
@@ -84,6 +85,16 @@
     return (CFG.CARD_PAGE_URL || location.origin + '/giftcards/tarjeta.html') + '?c=' + encodeURIComponent(code);
   }
 
+  // "2 × Corte de cabello, 1 × Arreglo de barba"
+  function itemsText(items, onlyLeft, sep) {
+    return (items || []).map(function (it) {
+      var n = onlyLeft ? it.qty - it.used : it.qty;
+      return n > 0 ? n + ' × ' + it.name : '';
+    }).filter(String).join(sep || ', ');
+  }
+
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
   function effectiveStatus(card) {
     if (card.status === 'ACTIVA' && card.expired) return 'VENCIDA';
     return card.status;
@@ -93,15 +104,16 @@
     var st = effectiveStatus(card);
     if (st === 'ACTIVA') return {
       cls: 'ok', icon: '✓', title: 'Gift card válida',
-      text: 'Lista para usar hasta el ' + dateEs(card.expires) + '. Muéstrala en Fratelli al llegar.'
+      text: 'Le ' + (card.remaining === 1 ? 'queda ' : 'quedan ') + plural(card.remaining, 'servicio', 'servicios') +
+        ': ' + itemsText(card.items, true) + '. Válida hasta el ' + dateEs(card.expires) + '.'
     };
     if (st === 'CANJEADA') return {
-      cls: 'bad', icon: '✕', title: 'Ya fue canjeada',
-      text: 'Se usó el ' + dateEs(card.redeemedAt) + '. Cada gift card se puede usar una sola vez.'
+      cls: 'bad', icon: '✕', title: 'Ya se usó por completo',
+      text: 'Ya se usaron todos los servicios' + (card.lastUse ? ' (el último el ' + dateEs(card.lastUse) + ')' : '') + '. No se puede volver a usar.'
     };
     if (st === 'VENCIDA') return {
       cls: 'bad', icon: '✕', title: 'Gift card vencida',
-      text: 'Venció el ' + dateEs(card.expires) + '.'
+      text: 'Venció el ' + dateEs(card.expires) + (card.remaining ? ', con ' + plural(card.remaining, 'servicio pendiente', 'servicios pendientes') : '') + '.'
     };
     return { cls: 'bad', icon: '✕', title: 'Gift card anulada', text: 'Esta gift card fue anulada por Fratelli.' };
   }
@@ -206,9 +218,11 @@
         wrap(x, '“' + card.message + '”', 110, 555, 880, 46, 2);
       }
 
-      // Servicio y valor
-      x.fillStyle = '#a4ac86'; x.font = '500 24px "Jost"';
-      spaced(x, String(card.service || '').toUpperCase(), 110, 735, 4, 880);
+      // Servicios incluidos y valor
+      var lines = (card.items || []).map(function (it) { return (it.qty + ' × ' + it.name).toUpperCase(); });
+      if (lines.length > 3) lines = lines.slice(0, 2).concat(['+ ' + (lines.length - 2) + ' MÁS']);
+      x.fillStyle = '#a4ac86'; x.font = '500 22px "Jost"';
+      lines.forEach(function (l, i) { spaced(x, l, 110, 735 - (lines.length - 1 - i) * 34, 4, 880); });
       x.fillStyle = '#c9a84c'; x.font = '700 128px "Cormorant Garamond"';
       x.fillText(money(card.amount), 104, 860);
 
@@ -228,11 +242,11 @@
       // Pie
       x.textAlign = 'left';
       x.fillStyle = 'rgba(194,197,170,.75)'; x.font = '300 22px "Jost"';
-      x.fillText('Válida hasta el ' + dateEs(card.expires) + '  ·  Un solo uso  ·  fratellibarberia.com', 110, 925);
+      x.fillText('Válida hasta el ' + dateEs(card.expires) + '  ·  fratellibarberia.com', 110, 925);
 
       // Sello si no está activa
       var st = effectiveStatus(card);
-      if (st && st !== 'ACTIVA') stamp(x, st);
+      if (st && st !== 'ACTIVA') stamp(x, st === 'CANJEADA' ? 'USADA' : st);
 
       return c;
     });
@@ -347,7 +361,7 @@
   function shareText(card) {
     return '🎁 ¡Tienes una Gift Card de Fratelli Barbería!\n' +
       'Para: ' + card.to + '\nDe: ' + card.from + '\n' +
-      card.service + ' · ' + money(card.amount) + '\n' +
+      'Incluye: ' + itemsText(card.items, false) + '\n' +
       'Código: ' + card.code + '\n' +
       'Válida hasta el ' + dateEs(card.expires) + '. Reserva por WhatsApp al +593 97 909 6771.\n' +
       cardUrl(card.code);
@@ -374,11 +388,12 @@
 
   var demo = {
     PIN: '123456',
-    all: function () { try { return JSON.parse(store.get('gc_demo') || '{}'); } catch (e) { return {}; } },
-    save: function (d) { store.set('gc_demo', JSON.stringify(d)); },
+    all: function () { try { return JSON.parse(store.get('gc_demo2') || '{}'); } catch (e) { return {}; } },
+    save: function (d) { store.set('gc_demo2', JSON.stringify(d)); },
     pub: function (c) {
       var today = new Date().toISOString().slice(0, 10);
-      var o = JSON.parse(JSON.stringify(c)); o.expired = o.expires < today; return o;
+      var o = JSON.parse(JSON.stringify(c)); o.expired = o.expires < today;
+      o.remaining = o.items.reduce(function (t, it) { return t + Math.max(0, it.qty - it.used); }, 0); return o;
     },
     check: function (code) {
       var c = demo.all()[normalize(code)];
@@ -390,13 +405,16 @@
       var stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + 'T' + pad(now.getHours()) + ':' + pad(now.getMinutes());
       if (b.action === 'login') return { ok: true };
       if (b.action === 'create') {
-        if (!b.service || !(Number(b.amount) > 0) || !b.to || !b.from) return { ok: false, error: 'missing_fields' };
+        var items = (b.items || []).filter(function (it) { return it.name && it.qty > 0; })
+          .map(function (it) { return { name: it.name, price: Number(it.price) || 0, qty: Number(it.qty), used: 0 }; });
+        if (!items.length || !b.to || !b.from) return { ok: false, error: 'missing_fields' };
         var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = '', rnd = new Uint8Array(8);
         crypto.getRandomValues(rnd);
         for (var i = 0; i < 8; i++) s += A[rnd[i] % A.length];
         var code = 'FRAT-' + s.slice(0, 4) + '-' + s.slice(4);
-        d[code] = { code: code, status: 'ACTIVA', service: b.service, amount: Number(b.amount), to: b.to, from: b.from,
-          message: b.message || '', expires: b.expires, created: stamp, redeemedAt: '', createdBy: b.staff || '', redeemedBy: '' };
+        d[code] = { code: code, status: 'ACTIVA', items: items, to: b.to, from: b.from,
+          amount: items.reduce(function (t, it) { return t + it.price * it.qty; }, 0),
+          message: b.message || '', expires: b.expires, created: stamp, lastUse: '', uses: [] };
         demo.save(d); return { ok: true, card: demo.pub(d[code]) };
       }
       if (b.action === 'redeem') {
@@ -404,8 +422,11 @@
         if (!c) return { ok: false, error: 'not_found' };
         if (c.status !== 'ACTIVA') return { ok: false, error: 'not_active', card: demo.pub(c) };
         if (demo.pub(c).expired) return { ok: false, error: 'expired', card: demo.pub(c) };
-        c.status = 'CANJEADA'; c.redeemedAt = stamp; c.redeemedBy = b.staff || '';
-        demo.save(d); return { ok: true, card: demo.pub(c) };
+        var t = c.items.filter(function (it) { return it.name === b.item && it.used < it.qty; })[0];
+        if (!t) return { ok: false, error: 'item_unavailable', card: demo.pub(c) };
+        t.used++; c.lastUse = stamp; c.uses.push({ date: stamp, item: t.name });
+        if (!demo.pub(c).remaining) c.status = 'CANJEADA';
+        demo.save(d); var out = demo.pub(c); out.usedNow = t.name; return { ok: true, card: out };
       }
       if (b.action === 'recent') {
         return { ok: true, cards: Object.keys(d).map(function (k) { return demo.pub(d[k]); })
@@ -415,6 +436,42 @@
     }
   };
   function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  // Lista de servicios con lo que queda. Con canUse=true agrega botones "Usar 1".
+  function itemsHtml(card, canUse) {
+    return '<ul class="gc-items">' + (card.items || []).map(function (it) {
+      var left = it.qty - it.used;
+      return '<li class="gc-item' + (left > 0 ? '' : ' done') + '"><div><div class="name">' + esc(it.name) + '</div>' +
+        '<div class="meta">' + (left > 0 ? 'Quedan ' + left + ' de ' + it.qty : 'Usado' + (it.qty > 1 ? 's los ' + it.qty : '')) + '</div></div>' +
+        (canUse && left > 0 ? '<button class="btn btn-gold" type="button" data-use="' + esc(it.name) + '">Usar 1</button>' : '') +
+        '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function historyHtml(card) {
+    var uses = card.uses || [];
+    if (!uses.length) return '';
+    return '<span class="gc-sub">Historial de uso</span><ul class="gc-history">' + uses.map(function (u) {
+      return '<li><span>' + esc(dateEs(u.date)) + '</span><span>' + esc(u.item) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
+  // Botones "Usar 1": primer toque pide confirmar, segundo toque ejecuta onUse(nombre, boton).
+  function bindUseButtons(container, onUse) {
+    container.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-use]');
+      if (!b || b.disabled) return;
+      if (!b.dataset.armed) {
+        container.querySelectorAll('[data-use]').forEach(function (o) { delete o.dataset.armed; o.textContent = 'Usar 1'; });
+        b.dataset.armed = '1'; b.textContent = '¿Confirmar?';
+        setTimeout(function () { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Usar 1'; } }, 5000);
+        return;
+      }
+      delete b.dataset.armed;
+      b.disabled = true; b.textContent = 'Guardando…';
+      onUse(b.dataset.use, b);
+    });
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
@@ -426,8 +483,9 @@
     CFG: CFG, DEMO: DEMO, DEMO_PIN: demo.PIN,
     check: check, post: post, errorText: errorText,
     normalize: normalize, extractCode: extractCode, money: money, dateEs: dateEs,
-    cardUrl: cardUrl, statusInfo: statusInfo, effectiveStatus: effectiveStatus,
+    cardUrl: cardUrl, itemsText: itemsText, plural: plural, statusInfo: statusInfo, effectiveStatus: effectiveStatus,
     renderCard: renderCard, download: download, share: share, shareWhatsApp: shareWhatsApp,
-    esc: esc, store: store
+    esc: esc, store: store,
+    itemsHtml: itemsHtml, historyHtml: historyHtml, bindUseButtons: bindUseButtons
   };
 })();

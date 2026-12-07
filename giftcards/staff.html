@@ -53,19 +53,21 @@
     <div data-view="create">
       <form class="gc-panel" id="createForm" autocomplete="off">
         <div class="gc-field">
-          <label for="service">Regalo</label>
-          <select id="service"></select>
+          <label>Servicios que incluye</label>
+          <ul class="gc-items" id="serviceList"></ul>
+          <p class="gc-hint">Ej: 3 cortes para usar uno por mes. Se descuentan de a uno al canjear.</p>
         </div>
         <div class="gc-row">
           <div class="gc-field">
-            <label for="amount">Valor (USD)</label>
-            <input id="amount" type="number" min="1" step="0.01" inputmode="decimal" required>
+            <label for="freeAmount">Monto libre (opcional, USD)</label>
+            <input id="freeAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
           </div>
           <div class="gc-field">
             <label for="expires">Válida hasta</label>
             <input id="expires" type="date" required>
           </div>
         </div>
+        <div class="gc-total"><span>Valor total</span><strong id="total">$0</strong></div>
         <div class="gc-row">
           <div class="gc-field">
             <label for="to">Para</label>
@@ -132,8 +134,10 @@
         </div>
         <div class="gc-panel">
           <ul class="gc-details" id="vDetails"></ul>
-          <button class="btn btn-gold btn-block" id="confirmBtn" type="button" style="margin-top:1.25rem;">Confirmar canje</button>
+          <span class="gc-sub" id="vItemsTitle">Elige qué servicio se usa hoy</span>
+          <div id="vItems"></div>
           <p class="gc-msg" id="confirmMsg"></p>
+          <div id="vHistory"></div>
         </div>
         <img class="gc-card-img" id="vImg" alt="Gift card">
       </div>
@@ -212,23 +216,39 @@
   }
 
   /* ── Crear ── */
-  CFG.SERVICES.forEach(function (s, i) {
-    var o = document.createElement('option');
-    o.value = i; o.textContent = s.label + (s.amount ? ' · ' + GC.money(s.amount) : '');
-    $('service').appendChild(o);
+  var qty = CFG.SERVICES.map(function () { return 0; });
+  function drawServices() {
+    $('serviceList').innerHTML = CFG.SERVICES.map(function (sv, i) {
+      return '<li class="gc-item"><div><div class="name">' + GC.esc(sv.name) + '</div><div class="meta">' + GC.money(sv.price) + ' c/u</div></div>' +
+        '<div class="gc-qty"><button type="button" data-dec="' + i + '" aria-label="Quitar">−</button><output>' + qty[i] + '</output>' +
+        '<button type="button" data-inc="' + i + '" aria-label="Agregar">+</button></div></li>';
+    }).join('');
+    $('total').textContent = GC.money(totalValue());
+  }
+  function freeAmount() { var v = Math.round(Number($('freeAmount').value) * 100) / 100; return v > 0 ? v : 0; }
+  function totalValue() {
+    return CFG.SERVICES.reduce(function (t, sv, i) { return t + sv.price * qty[i]; }, 0) + freeAmount();
+  }
+  function selectedItems() {
+    var items = CFG.SERVICES.map(function (sv, i) { return { name: sv.name, price: sv.price, qty: qty[i] }; })
+      .filter(function (it) { return it.qty > 0; });
+    var f = freeAmount();
+    if (f) items.push({ name: 'Monto libre ' + GC.money(f), price: f, qty: 1 });
+    return items;
+  }
+  $('serviceList').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.inc) qty[b.dataset.inc] = Math.min(12, qty[b.dataset.inc] + 1);
+    if (b.dataset.dec) qty[b.dataset.dec] = Math.max(0, qty[b.dataset.dec] - 1);
+    drawServices();
   });
+  $('freeAmount').addEventListener('input', function () { $('total').textContent = GC.money(totalValue()); });
   CFG.PAYMENT_METHODS.forEach(function (p) {
     var o = document.createElement('option'); o.textContent = p; $('payment').appendChild(o);
   });
-  function syncAmount() {
-    var s = CFG.SERVICES[$('service').value];
-    if (s.amount) { $('amount').value = s.amount; $('amount').readOnly = true; }
-    else { $('amount').value = ''; $('amount').readOnly = false; $('amount').focus(); }
-  }
-  $('service').addEventListener('change', syncAmount);
   function resetCreate() {
     $('createForm').reset();
-    $('service').value = 0; syncAmount();
+    qty = CFG.SERVICES.map(function () { return 0; }); drawServices();
     $('expires').value = CFG.DEFAULT_EXPIRES;
     $('expires').min = new Date().toISOString().slice(0, 10);
     $('createForm').classList.remove('gc-hidden');
@@ -239,11 +259,11 @@
 
   $('createForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    var s = CFG.SERVICES[$('service').value];
+    var items = selectedItems();
+    if (!items.length) { $('createMsg').textContent = 'Agrega al menos un servicio o un monto libre.'; return; }
     var body = {
       action: 'create', pin: pin(), staff: staff(),
-      service: s.amount ? s.label : 'Gift card',
-      amount: $('amount').value, expires: $('expires').value,
+      items: items, expires: $('expires').value,
       to: $('to').value.trim(), from: $('from').value.trim(),
       message: $('message').value.trim(),
       payment: $('payment').value, phone: $('phone').value.trim()
@@ -285,14 +305,16 @@
     $('vTitle').textContent = info.title;
     $('vText').textContent = info.text;
     var rows = [
-      ['Código', card.code], ['Regalo', card.service], ['Valor', GC.money(card.amount)],
-      ['Para', card.to], ['De', card.from], ['Vence', GC.dateEs(card.expires)]
+      ['Código', card.code], ['Para', card.to], ['De', card.from],
+      ['Valor', GC.money(card.amount)], ['Vence', GC.dateEs(card.expires)]
     ];
-    if (card.redeemedAt) rows.push(['Canjeada', GC.dateEs(card.redeemedAt)]);
     $('vDetails').innerHTML = rows.map(function (r) {
       return '<li><span>' + r[0] + '</span><span>' + GC.esc(r[1]) + '</span></li>';
     }).join('');
-    $('confirmBtn').classList.toggle('gc-hidden', GC.effectiveStatus(card) !== 'ACTIVA');
+    var usable = GC.effectiveStatus(card) === 'ACTIVA';
+    $('vItemsTitle').textContent = usable ? 'Elige qué servicio se usa hoy' : 'Servicios';
+    $('vItems').innerHTML = GC.itemsHtml(card, usable);
+    $('vHistory').innerHTML = GC.historyHtml(card);
     $('confirmMsg').textContent = '';
     $('verifiedBox').classList.remove('gc-hidden');
     GC.renderCard(card).then(function (c) { $('vImg').src = c.toDataURL('image/png'); });
@@ -312,18 +334,20 @@
   }
   $('verifyForm').addEventListener('submit', function (e) { e.preventDefault(); verify($('redeemCode').value); });
 
-  $('confirmBtn').addEventListener('click', function () {
-    $('confirmBtn').disabled = true; $('confirmMsg').textContent = '';
-    GC.post({ action: 'redeem', pin: pin(), staff: staff(), code: verified.code }).then(function (res) {
+  GC.bindUseButtons($('vItems'), function (item) {
+    $('confirmMsg').textContent = '';
+    GC.post({ action: 'redeem', pin: pin(), staff: staff(), code: verified.code, item: item }).then(function (res) {
       if (handleAuth(res)) return;
       if (res.card) showVerified(res.card);
       if (!res.ok) { $('confirmMsg').textContent = GC.errorText(res); return; }
       $('vStatus').className = 'gc-status ok';
       $('vIcon').textContent = '✓';
-      $('vTitle').textContent = 'Canjeada con éxito';
-      $('vText').textContent = 'Ya quedó marcada como usada. No se podrá volver a usar.';
-    }).catch(function () { $('confirmMsg').textContent = GC.errorText(); })
-      .then(function () { $('confirmBtn').disabled = false; });
+      $('vTitle').textContent = 'Registrado: ' + res.card.usedNow;
+      $('vText').textContent = res.card.remaining
+        ? 'Le ' + (res.card.remaining === 1 ? 'queda ' : 'quedan ') + GC.plural(res.card.remaining, 'servicio', 'servicios') + ': ' + GC.itemsText(res.card.items, true) + '.'
+        : 'Era el último servicio. La gift card quedó usada por completo y ya no se puede volver a usar.';
+      window.scrollTo(0, 0);
+    }).catch(function () { $('confirmMsg').textContent = GC.errorText(); verify(verified.code); });
   });
 
   /* Escáner de QR dentro de la página (Chrome en Android). En iPhone se usa la app de cámara. */
@@ -362,8 +386,9 @@
       $('recentList').innerHTML = res.cards.map(function (c) {
         var st = GC.effectiveStatus(c);
         return '<li><div><a class="code" href="' + GC.esc(GC.cardUrl(c.code)) + '">' + GC.esc(c.code) + '</a>' +
-          '<div class="sub">' + GC.esc(c.service) + ' · ' + GC.money(c.amount) + ' · Para ' + GC.esc(c.to) + '</div></div>' +
-          '<span class="gc-pill ' + st + '">' + st + '</span></li>';
+          '<div class="sub">Para ' + GC.esc(c.to) + ' · ' + GC.money(c.amount) + '</div>' +
+          '<div class="sub">' + (st === 'ACTIVA' ? 'Quedan: ' + GC.esc(GC.itemsText(c.items, true)) : GC.esc(GC.itemsText(c.items, false))) + '</div></div>' +
+          '<span class="gc-pill ' + st + '">' + (st === 'CANJEADA' ? 'USADA' : st) + '</span></li>';
       }).join('');
     }).catch(function () { $('recentMsg').className = 'gc-msg'; $('recentMsg').textContent = GC.errorText(); });
   }

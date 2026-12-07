@@ -15,10 +15,14 @@ const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const TIMEZONE = 'America/Guayaquil';
 
 const HEADERS = [
-  'Código', 'Estado', 'Servicio', 'Valor (USD)', 'Para', 'De',
+  'Código', 'Estado', 'Servicios', 'Quedan', 'Valor (USD)', 'Para', 'De',
   'Mensaje', 'Teléfono comprador', 'Forma de pago', 'Vence',
-  'Creada', 'Creada por', 'Canjeada', 'Canjeada por', 'Notas'
+  'Creada', 'Creada por', 'Último uso', 'Notas', 'Detalle (no editar)'
 ];
+const USES_SHEET = 'Usos';
+const USES_HEADERS = ['Fecha', 'Código', 'Servicio usado', 'Quedan después', 'Barbero'];
+const MAX_ITEMS = 8;
+const MAX_QTY = 12;
 const COL = {};
 HEADERS.forEach(function (h, i) { COL[h] = i; });
 
@@ -46,9 +50,22 @@ function setup() {
     .setFontWeight('bold').setBackground('#333d29').setFontColor('#f0ece0');
   sh.setFrozenRows(1);
   sh.getRange('A:A').setNumberFormat('@');
-  sh.getRange('H:H').setNumberFormat('@');
+  sh.getRange(1, COL['Teléfono comprador'] + 1, sh.getMaxRows(), 1).setNumberFormat('@');
   sh.setColumnWidth(1, 150);
-  sh.setColumnWidth(7, 260);
+  sh.setColumnWidth(COL['Servicios'] + 1, 260);
+  sh.setColumnWidth(COL['Quedan'] + 1, 260);
+  sh.setColumnWidth(COL['Mensaje'] + 1, 220);
+  sh.getRange(1, COL['Detalle (no editar)'] + 1).setFontColor('#a4ac86');
+
+  let us = ss.getSheetByName(USES_SHEET);
+  if (!us) us = ss.insertSheet(USES_SHEET);
+  us.getRange(1, 1, 1, USES_HEADERS.length).setValues([USES_HEADERS])
+    .setFontWeight('bold').setBackground('#333d29').setFontColor('#f0ece0');
+  us.setFrozenRows(1);
+  us.getRange('B:B').setNumberFormat('@');
+  us.setColumnWidth(2, 150);
+  us.setColumnWidth(3, 200);
+  us.setColumnWidth(4, 260);
 
   const rules = [
     SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(STATUS.ACTIVE)
@@ -128,15 +145,16 @@ function checkCard_(rawCode) {
   if (!code) return { ok: false, error: 'not_found' };
   const found = findRow_(code);
   if (!found) return { ok: false, error: 'not_found' };
-  return { ok: true, card: publicCard_(found.values) };
+  const card = publicCard_(found.values);
+  card.uses = usesFor_(code).map(function (u) { return { date: u.date, item: u.item }; });
+  return { ok: true, card: card };
 }
 
 function createCard_(b) {
-  const service = clean_(b.service, 80);
-  const amount = Math.round(Number(b.amount) * 100) / 100;
+  const items = cleanItems_(b.items);
   const to = clean_(b.to, 60);
   const from = clean_(b.from, 60);
-  if (!service || !(amount > 0) || !to || !from) return { ok: false, error: 'missing_fields' };
+  if (!items.length || !to || !from) return { ok: false, error: 'missing_fields' };
 
   const expires = parseDate_(b.expires);
   if (!expires) return { ok: false, error: 'bad_date' };
@@ -153,8 +171,6 @@ function createCard_(b) {
     const row = new Array(HEADERS.length).fill('');
     row[COL['Código']] = code;
     row[COL['Estado']] = STATUS.ACTIVE;
-    row[COL['Servicio']] = service;
-    row[COL['Valor (USD)']] = amount;
     row[COL['Para']] = to;
     row[COL['De']] = from;
     row[COL['Mensaje']] = clean_(b.message, 160);
@@ -163,14 +179,18 @@ function createCard_(b) {
     row[COL['Vence']] = expires;
     row[COL['Creada']] = new Date();
     row[COL['Creada por']] = clean_(b.staff, 40);
+    writeItems_(row, items);
     sh.appendRow(row);
     SpreadsheetApp.flush();
-    return { ok: true, card: publicCard_(row) };
+    const card = publicCard_(row);
+    card.uses = [];
+    return { ok: true, card: card };
   } finally {
     lock.releaseLock();
   }
 }
 
+// Usa UNA unidad de un servicio de la tarjeta (b.item = nombre del servicio).
 function redeemCard_(b) {
   const code = normalizeCode_(b.code);
   if (!code) return { ok: false, error: 'not_found' };
@@ -182,18 +202,31 @@ function redeemCard_(b) {
     const found = findRow_(code, sh);
     if (!found) return { ok: false, error: 'not_found' };
     const card = publicCard_(found.values);
-    if (card.status !== STATUS.ACTIVE) return { ok: false, error: 'not_active', card: card };
-    if (card.expired) return { ok: false, error: 'expired', card: card };
+    if (card.status !== STATUS.ACTIVE) return { ok: false, error: 'not_active', card: withUses_(card) };
+    if (card.expired) return { ok: false, error: 'expired', card: withUses_(card) };
+
+    const items = card.items;
+    let target = null;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].name === String(b.item || '') && items[i].used < items[i].qty) { target = items[i]; break; }
+    }
+    if (!target) return { ok: false, error: 'item_unavailable', card: withUses_(card) };
+    target.used += 1;
 
     const now = new Date();
-    sh.getRange(found.row, COL['Estado'] + 1).setValue(STATUS.REDEEMED);
-    sh.getRange(found.row, COL['Canjeada'] + 1).setValue(now);
-    sh.getRange(found.row, COL['Canjeada por'] + 1).setValue(clean_(b.staff, 40));
+    const row = found.values;
+    writeItems_(row, items);
+    row[COL['Último uso']] = now;
+    const left = remaining_(items);
+    if (left === 0) row[COL['Estado']] = STATUS.REDEEMED;
+    sh.getRange(found.row, 1, 1, HEADERS.length).setValues([row]);
+
+    usesSheet_().appendRow([now, code, target.name, describe_(items, true) || 'Nada (tarjeta agotada)', clean_(b.staff, 40)]);
     SpreadsheetApp.flush();
 
-    found.values[COL['Estado']] = STATUS.REDEEMED;
-    found.values[COL['Canjeada']] = now;
-    return { ok: true, card: publicCard_(found.values) };
+    const out = publicCard_(row);
+    out.usedNow = target.name;
+    return { ok: true, card: withUses_(out) };
   } finally {
     lock.releaseLock();
   }
@@ -203,14 +236,77 @@ function recentCards_() {
   const sh = sheet_();
   const last = sh.getLastRow();
   if (last < 2) return { ok: true, cards: [] };
-  const n = Math.min(15, last - 1);
+  const n = Math.min(20, last - 1);
   const rows = sh.getRange(last - n + 1, 1, n, HEADERS.length).getValues().reverse();
-  return { ok: true, cards: rows.filter(function (r) { return r[0]; }).map(function (r) {
-    const c = publicCard_(r);
-    c.createdBy = String(r[COL['Creada por']] || '');
-    c.redeemedBy = String(r[COL['Canjeada por']] || '');
-    return c;
-  }) };
+  return { ok: true, cards: rows.filter(function (r) { return r[0]; }).map(publicCard_) };
+}
+
+/* ───────────────────────── Servicios de la tarjeta ───────────────────────── */
+
+// items: [{ name, price, qty, used }]
+function cleanItems_(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  raw.slice(0, MAX_ITEMS).forEach(function (it) {
+    const name = clean_(it && it.name, 50);
+    const qty = Math.floor(Number(it && it.qty));
+    const price = Math.round(Number(it && it.price) * 100) / 100;
+    if (!name || !(qty >= 1) || !(price >= 0)) return;
+    const same = out.filter(function (o) { return o.name === name; })[0];
+    if (same) same.qty = Math.min(MAX_QTY, same.qty + qty);
+    else out.push({ name: name, price: price, qty: Math.min(MAX_QTY, qty), used: 0 });
+  });
+  return out;
+}
+
+function readItems_(row) {
+  try {
+    const items = JSON.parse(String(row[COL['Detalle (no editar)']] || '[]'));
+    return Array.isArray(items) ? items.map(function (it) {
+      return { name: String(it.name), price: Number(it.price) || 0, qty: Number(it.qty) || 0, used: Number(it.used) || 0 };
+    }) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function writeItems_(row, items) {
+  row[COL['Detalle (no editar)']] = JSON.stringify(items);
+  row[COL['Servicios']] = describe_(items, false);
+  row[COL['Quedan']] = describe_(items, true) || '—';
+  row[COL['Valor (USD)']] = items.reduce(function (s, it) { return s + it.price * it.qty; }, 0);
+}
+
+// "2 × Corte de cabello, 1 × Arreglo de barba"
+function describe_(items, onlyLeft) {
+  return items.map(function (it) {
+    const n = onlyLeft ? it.qty - it.used : it.qty;
+    return n > 0 ? n + ' × ' + it.name : '';
+  }).filter(String).join(', ');
+}
+
+function remaining_(items) {
+  return items.reduce(function (s, it) { return s + Math.max(0, it.qty - it.used); }, 0);
+}
+
+function usesSheet_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(USES_SHEET);
+  if (!sh) throw new Error('Falta la pestaña "' + USES_SHEET + '". Usa el menú Gift Cards > Preparar la hoja.');
+  return sh;
+}
+
+function usesFor_(code) {
+  const sh = usesSheet_();
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, USES_HEADERS.length).getValues()
+    .filter(function (r) { return String(r[1]) === code; })
+    .map(function (r) { return { date: fmt_(r[0]), item: String(r[2]), staff: String(r[4]) }; });
+}
+
+function withUses_(card) {
+  card.uses = usesFor_(card.code).map(function (u) { return { date: u.date, item: u.item }; });
+  return card;
 }
 
 /* ───────────────────────── Ayudantes ───────────────────────── */
@@ -230,22 +326,23 @@ function checkPin_(pin) {
 
 function publicCard_(r) {
   const expires = r[COL['Vence']] instanceof Date ? r[COL['Vence']] : parseDate_(r[COL['Vence']]);
-  const redeemed = r[COL['Canjeada']];
   const status = String(r[COL['Estado']] || '').trim().toUpperCase();
   const today = Utilities.formatDate(new Date(), TIMEZONE, 'yyyy-MM-dd');
   const exp = expires ? Utilities.formatDate(expires, TIMEZONE, 'yyyy-MM-dd') : '';
+  const items = readItems_(r);
   return {
     code: String(r[COL['Código']]),
     status: status,
     expired: !!exp && exp < today,
-    service: String(r[COL['Servicio']] || ''),
+    items: items,
+    remaining: remaining_(items),
     amount: Number(r[COL['Valor (USD)']]) || 0,
     to: String(r[COL['Para']] || ''),
     from: String(r[COL['De']] || ''),
     message: String(r[COL['Mensaje']] || ''),
     expires: exp,
     created: fmt_(r[COL['Creada']]),
-    redeemedAt: fmt_(redeemed)
+    lastUse: fmt_(r[COL['Último uso']])
   };
 }
 
