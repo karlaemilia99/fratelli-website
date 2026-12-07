@@ -14,7 +14,7 @@ window.GIFTCARD_CONFIG = {
   CAMPAIGN: 'Navidad 2026',
 
   // Fecha de vencimiento que se propone al crear una tarjeta (se puede cambiar en cada una).
-  DEFAULT_EXPIRES: '2027-03-31',
+  DEFAULT_EXPIRES: '2027-06-30',
 
   // Servicios que se pueden incluir en una gift card (se elige cuántos de cada uno).
   // Además, al crear se puede agregar un "monto libre" en dólares.
