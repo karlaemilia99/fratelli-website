@@ -223,6 +223,85 @@ nav.scrolled {
 }
 .service-card .desc { font-size:13px; color:var(--sage); margin-top:.5rem; line-height:1.6; }
 
+/* ── GIFT CARDS ── */
+.gift-section {
+  background: var(--black);
+  padding: 7rem 5rem;
+  border-top: 1px solid rgba(101,109,74,.3);
+  position: relative; overflow: hidden;
+}
+.gift-section::before {
+  content:''; position:absolute; top:-200px; right:-150px; width:520px; height:520px;
+  background: radial-gradient(circle, rgba(201,168,76,.14), rgba(201,168,76,0) 70%);
+  pointer-events:none;
+}
+.gift-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+}
+.gift-text .section-tag { color: var(--gold); }
+.gift-text h2 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,4vw,3.2rem); font-weight:600;
+  color:var(--cream); line-height:1.15; margin-bottom:1rem;
+}
+.gift-text h2 em { font-style:italic; color:var(--gold-lt); }
+.gift-text > p { font-size:15px; color:var(--sage); max-width:460px; margin-bottom:2rem; }
+.gift-steps { list-style:none; margin-bottom:2.5rem; counter-reset: step; }
+.gift-steps li {
+  counter-increment: step;
+  display:flex; gap:1rem; align-items:flex-start;
+  font-size:14px; color:var(--sage); padding:.6rem 0;
+}
+.gift-steps li::before {
+  content: counter(step);
+  flex-shrink:0; width:30px; height:30px; border-radius:50%;
+  border:1px solid rgba(201,168,76,.6); color:var(--gold);
+  font-family:'Cormorant Garamond',serif; font-size:1.1rem; font-weight:600;
+  display:flex; align-items:center; justify-content:center;
+}
+.gift-steps li strong { color:var(--cream); font-weight:500; display:block; }
+.gift-actions { display:flex; gap:1rem; flex-wrap:wrap; }
+.btn-gold {
+  background: var(--gold); color: var(--black);
+  font-family:'Jost',sans-serif; font-weight:500;
+  font-size:12px; letter-spacing:.15em; text-transform:uppercase;
+  padding:16px 36px; border-radius:2px; text-decoration:none;
+  transition:background .2s, transform .15s; display:inline-block;
+}
+.btn-gold:hover { background: var(--gold-lt); transform:translateY(-2px); }
+
+.gift-visual {
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1a1f13 0%, #2a3221 55%, #414833 100%);
+  border: 1px solid rgba(201,168,76,.55);
+  box-shadow: 0 25px 60px rgba(0,0,0,.5), inset 0 0 0 7px var(--black), inset 0 0 0 8px rgba(201,168,76,.3);
+  padding: 8% 8%;
+  display:flex; flex-direction:column; justify-content:space-between;
+  transform: rotate(-3deg);
+  transition: transform .4s ease;
+}
+.gift-visual:hover { transform: rotate(0deg) scale(1.02); }
+.gift-visual-top { display:flex; justify-content:space-between; align-items:flex-start; }
+.gift-visual-top img { height:34px; width:auto; filter:brightness(0) invert(1); }
+.gift-visual-top span {
+  font-size:10px; letter-spacing:.3em; color:var(--sage-2); text-align:right; line-height:1.6;
+}
+.gift-visual-top em {
+  display:block; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.3rem;
+  letter-spacing:0; color:var(--gold);
+}
+.gift-visual-mid .lbl { font-size:10px; letter-spacing:.25em; color:var(--sage-2); }
+.gift-visual-mid .name {
+  font-family:'Cormorant Garamond',serif; font-size:clamp(1.6rem,3vw,2.3rem); font-weight:700; color:var(--cream); line-height:1.1;
+}
+.gift-visual-bot { display:flex; justify-content:space-between; align-items:flex-end; }
+.gift-visual-bot .amt {
+  font-family:'Cormorant Garamond',serif; font-size:clamp(2.2rem,4.5vw,3.4rem); font-weight:700; color:var(--gold); line-height:1;
+}
+.gift-visual-bot .code { font-size:12px; letter-spacing:.2em; color:var(--cream); font-weight:500; }
+
 /* ── YOGA FACIAL BANNER ── */
 .yoga-banner {
   background: var(--ebony);
@@ -371,6 +450,11 @@ footer p { font-size:12px; color:var(--sage); opacity:.6; }
   .services-section { padding:4rem 1.5rem; }
   .services-grid { grid-template-columns:1fr; gap:1px; }
 
+  .gift-section { padding:4rem 1.5rem; }
+  .gift-inner { grid-template-columns:1fr; gap:3rem; }
+  .gift-visual { max-width:460px; width:100%; margin:0 auto; transform:rotate(-2deg); }
+  .gift-actions a { flex:1 1 220px; text-align:center; }
+
   .yoga-banner { padding:2.5rem 1.5rem; flex-direction:column; align-items:flex-start; }
   .yoga-banner .btn-primary { width:100%; max-width:none; text-align:center; }
 
@@ -398,6 +482,8 @@ footer p { font-size:12px; color:var(--sage); opacity:.6; }
 
   .services-section { padding:3.5rem 1rem; }
   .service-card { padding:2rem 1.25rem; }
+
+  .gift-section { padding:3.5rem 1rem; }
 
   .yoga-banner { padding:2rem 1rem; }
   .yoga-banner-text h3 { font-size:1.5rem; }
@@ -427,6 +513,7 @@ footer p { font-size:12px; color:var(--sage); opacity:.6; }
   <a href="#" class="nav-logo"><img src="fratelli-logo.png" alt="Fratelli Barbería" style="height:38px; width:auto; filter:brightness(0) invert(1);"></a>
   <ul class="nav-links">
     <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#giftcards">Gift Cards</a></li>
     <li><a href="#testimonios">Reseñas</a></li>
     <li><a href="#ubicacion">Ubicación</a></li>
     <li><a href="yoga-facial.html">Cursos</a></li>
@@ -440,6 +527,7 @@ footer p { font-size:12px; color:var(--sage); opacity:.6; }
 <!-- MOBILE MENU -->
 <div class="mobile-menu" id="mobileMenu">
   <a href="#servicios" onclick="closeMobile()">Servicios</a>
+  <a href="#giftcards" onclick="closeMobile()">Gift Cards</a>
   <a href="#testimonios" onclick="closeMobile()">Reseñas</a>
   <a href="#ubicacion" onclick="closeMobile()">Ubicación</a>
   <a href="yoga-facial.html" onclick="closeMobile()">Cursos</a>
@@ -503,6 +591,40 @@ footer p { font-size:12px; color:var(--sage); opacity:.6; }
       <div class="price">$22</div>
     </div>
   </div></div>
+</section>
+
+<!-- GIFT CARDS -->
+<section class="gift-section" id="giftcards">
+  <div class="gift-inner">
+    <div class="gift-text">
+      <span class="section-tag reveal">Navidad 2026 · Gift Cards</span>
+      <h2 class="reveal d1">Regala un <em>buen corte</em> esta Navidad</h2>
+      <p class="reveal d2">El regalo perfecto para tu amigo secreto, tu papá o tu pareja. Cada gift card es digital, tiene un código único y se puede usar una sola vez.</p>
+      <ol class="gift-steps reveal d2">
+        <li><span><strong>Cómprala en Fratelli o por WhatsApp</strong>Elige corte, barba, combo o el monto que quieras.</span></li>
+        <li><span><strong>Recíbela al instante</strong>Te enviamos la gift card digital con su código y QR, lista para regalar.</span></li>
+        <li><span><strong>Quien la recibe reserva y la presenta</strong>La verificamos en la barbería y queda canjeada.</span></li>
+      </ol>
+      <div class="gift-actions reveal d3">
+        <a href="https://wa.me/593979096771?text=Hola%20Fratelli%2C%20quiero%20comprar%20una%20Gift%20Card%20de%20Navidad%20%F0%9F%8E%81" target="_blank" class="btn-gold">Comprar gift card</a>
+        <a href="giftcards/tarjeta.html" class="btn-ghost">Verificar mi gift card</a>
+      </div>
+    </div>
+    <div class="gift-visual reveal d2" aria-hidden="true">
+      <div class="gift-visual-top">
+        <img src="fratelli-logo.png" alt="">
+        <span>GIFT CARD<em>Navidad 2026</em></span>
+      </div>
+      <div class="gift-visual-mid">
+        <div class="lbl">PARA</div>
+        <div class="name">Tu amigo secreto</div>
+      </div>
+      <div class="gift-visual-bot">
+        <div class="amt">$22</div>
+        <div class="code">FRAT-XXXX-XXXX</div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- YOGA FACIAL BANNER -->

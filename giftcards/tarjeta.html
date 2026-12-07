@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gift Card | Fratelli Barbería</title>
+<meta name="description" content="Verifica tu Gift Card de Fratelli Barbería, Quito.">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="giftcards.css">
+</head>
+<body>
+
+<header class="gc-top">
+  <a href="../index.html"><img src="../fratelli-logo.png" alt="Fratelli Barbería"></a>
+  <span class="gc-top-tag">Gift Cards</span>
+</header>
+
+<main class="gc-wrap">
+
+  <!-- Buscar un código -->
+  <section id="lookup">
+    <span class="gc-eyebrow">Gift Cards · Navidad</span>
+    <h1 class="gc-title">Verifica tu <em>gift card</em></h1>
+    <p class="gc-lead">Escribe el código que aparece en tu tarjeta para ver si está vigente.</p>
+    <form class="gc-panel" id="lookupForm" autocomplete="off">
+      <div class="gc-field">
+        <label for="codeInput">Código</label>
+        <input id="codeInput" class="gc-code-input" placeholder="FRAT-XXXX-XXXX" maxlength="20" required>
+      </div>
+      <button class="btn btn-block" id="lookupBtn" type="submit">Verificar</button>
+      <p class="gc-msg" id="lookupMsg"></p>
+    </form>
+  </section>
+
+  <!-- Resultado -->
+  <section id="result" class="gc-hidden">
+    <span class="gc-eyebrow">Gift Card Fratelli</span>
+    <h1 class="gc-title" id="resultTitle">Un regalo <em>para ti</em></h1>
+    <img class="gc-card-img" id="cardImg" alt="Gift Card Fratelli">
+    <div class="gc-status" id="statusBox">
+      <span class="gc-status-icon" id="statusIcon"></span>
+      <div><strong id="statusTitle"></strong><span id="statusText"></span></div>
+    </div>
+
+    <!-- Solo aparece en el celular del staff (ya ingresó su PIN en este dispositivo) -->
+    <div class="gc-panel gc-hidden" id="staffBox">
+      <span class="gc-eyebrow">Staff Fratelli</span>
+      <p class="gc-small" style="margin-bottom:1rem;">Al canjear, esta gift card quedará marcada como usada y no se podrá volver a usar.</p>
+      <button class="btn btn-gold btn-block" id="redeemBtn" type="button">Canjear gift card</button>
+      <p class="gc-msg" id="redeemMsg"></p>
+    </div>
+
+    <div class="gc-actions" id="cardActions">
+      <a class="btn" id="bookBtn" target="_blank" rel="noopener">Reservar por WhatsApp</a>
+      <button class="btn btn-ghost" id="downloadBtn" type="button">Descargar imagen</button>
+    </div>
+    <p class="gc-center" style="margin-top:2rem;"><a href="tarjeta.html" class="gc-small">Verificar otro código</a></p>
+  </section>
+</main>
+
+<p class="gc-foot">Fratelli Barbería · Avenida Pampite y Simón Valenzuela, AMC Business Center, Quito</p>
+
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script src="giftcards.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var current = null, canvas = null;
+
+  function showCard(card) {
+    current = card;
+    $('lookup').classList.add('gc-hidden');
+    $('result').classList.remove('gc-hidden');
+    $('resultTitle').innerHTML = 'Para <em>' + GC.esc(card.to) + '</em>';
+    var info = GC.statusInfo(card);
+    $('statusBox').className = 'gc-status ' + info.cls;
+    $('statusIcon').textContent = info.icon;
+    $('statusTitle').textContent = info.title;
+    $('statusText').textContent = info.text;
+    var active = GC.effectiveStatus(card) === 'ACTIVA';
+    $('bookBtn').classList.toggle('gc-hidden', !active);
+    $('bookBtn').href = 'https://wa.me/' + GC.CFG.WHATSAPP + '?text=' +
+      encodeURIComponent('Hola Fratelli, quiero reservar con mi Gift Card ' + card.code + ' (' + card.service + ').');
+    $('staffBox').classList.toggle('gc-hidden', !(active && localStorage.getItem('gc_pin')));
+    GC.renderCard(card).then(function (c) { canvas = c; $('cardImg').src = c.toDataURL('image/png'); });
+    var url = new URL(location.href);
+    if (url.searchParams.get('c') !== card.code) { url.searchParams.set('c', card.code); history.replaceState(null, '', url); }
+  }
+
+  function lookup(code) {
+    var n = GC.extractCode(code);
+    if (!n) { $('lookupMsg').textContent = 'El código tiene el formato FRAT-XXXX-XXXX.'; return; }
+    $('lookupBtn').disabled = true; $('lookupMsg').textContent = '';
+    GC.check(n).then(function (res) {
+      if (res.ok) showCard(res.card);
+      else { $('lookup').classList.remove('gc-hidden'); $('codeInput').value = n; $('lookupMsg').textContent = GC.errorText(res); }
+    }).catch(function () { $('lookupMsg').textContent = GC.errorText(); })
+      .then(function () { $('lookupBtn').disabled = false; });
+  }
+
+  $('lookupForm').addEventListener('submit', function (e) { e.preventDefault(); lookup($('codeInput').value); });
+
+  $('downloadBtn').addEventListener('click', function () { if (canvas) GC.download(canvas, current); });
+
+  var confirmArmed = false;
+  $('redeemBtn').addEventListener('click', function () {
+    if (!confirmArmed) {
+      confirmArmed = true;
+      $('redeemBtn').textContent = 'Toca otra vez para confirmar';
+      setTimeout(function () { confirmArmed = false; $('redeemBtn').textContent = 'Canjear gift card'; }, 5000);
+      return;
+    }
+    confirmArmed = false;
+    $('redeemBtn').disabled = true; $('redeemMsg').textContent = '';
+    GC.post({ action: 'redeem', pin: localStorage.getItem('gc_pin'), staff: localStorage.getItem('gc_staff') || '', code: current.code })
+      .then(function (res) {
+        if (res.ok) {
+          showCard(res.card);
+          $('statusBox').className = 'gc-status ok';
+          $('statusIcon').textContent = '✓';
+          $('statusTitle').textContent = 'Canjeada con éxito';
+          $('statusText').textContent = 'Registrada el ' + GC.dateEs(res.card.redeemedAt) + '. Ya no se puede volver a usar.';
+          return;
+        }
+        if (res.error === 'bad_pin') localStorage.removeItem('gc_pin');
+        if (res.card) showCard(res.card);
+        $('redeemMsg').textContent = GC.errorText(res);
+      })
+      .catch(function () { $('redeemMsg').textContent = GC.errorText(); })
+      .then(function () { $('redeemBtn').disabled = false; $('redeemBtn').textContent = 'Canjear gift card'; });
+  });
+
+  var param = new URLSearchParams(location.search).get('c');
+  if (param) lookup(param);
+})();
+</script>
+</body>
+</html>
